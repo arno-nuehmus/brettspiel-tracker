@@ -157,6 +157,12 @@
       { id: 'stinktier', name: 'Stinktier', file: 'assets/avatars/ap_skunk.jpg', emoji: '🦨', bg: '#ee745d' },
       { id: 'biber', name: 'Biber', file: 'assets/avatars/ap_beaver.jpg', emoji: '🦫', bg: '#7cb9e8' },
       { id: 'fuchs', name: 'Fuchs', file: 'assets/avatars/ap_fox.jpg', emoji: '🦊', bg: '#b2e3d4' }
+      { id: 'katze', name: 'Katze', file: 'assets/avatars/ap_cat.jpg', emoji: '🐱', bg: '#f9a8d4' },
+      { id: 'hund', name: 'Hund', file: 'assets/avatars/ap_dog.jpg', emoji: '🐶', bg: '#fbbf24' },
+      { id: 'wolf', name: 'Wolf', file: 'assets/avatars/ap_wolf.jpg', emoji: '🐺', bg: '#64748b' },
+      { id: 'pinguin', name: 'Pinguin', file: 'assets/avatars/ap_penguin.jpg', emoji: '🐧', bg: '#38bdf8' },
+      { id: 'tiger', name: 'Tiger', file: 'assets/avatars/ap_tiger.jpg', emoji: '🐯', bg: '#fb923c' },
+      { id: 'schildkroete', name: 'Schildkröte', file: 'assets/avatars/ap_turtle.jpg', emoji: '🐢', bg: '#34d399' }
     ];
 
     function getAvatarObj(avatarId) {
@@ -1166,12 +1172,12 @@
             <div>
               <h3 class="font-bold text-white text-sm">Charakter-Bilder verknüpfen (Optional)</h3>
               <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">
-                Auf GitHub Pages werden die Bilder unter <code>assets/avatars/</code> automatisch geladen. Alternativ kannst du sie hier lokal hinterlegen (${linkedCount}/9 verknüpft).
+                Auf GitHub Pages werden die Bilder unter <code>assets/avatars/</code> automatisch geladen. Alternativ kannst du sie hier lokal hinterlegen (${linkedCount}/15 verknüpft).
               </p>
             </div>
           </div>
           <label class="w-full touch-btn my-2.5 py-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-            📁 Alle 9 Charakter-Bilder auf einmal wählen
+            📁 Alle 15 Charakter-Bilder auf einmal wählen
             <input type="file" multiple accept="image/*" class="hidden" onchange="handleBulkAvatarUpload(event)" />
           </label>
           <div class="grid grid-cols-3 gap-2 mt-2">${grid}</div>
