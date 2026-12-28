@@ -107,7 +107,23 @@
   </div>
 
   <!-- Confetti Canvas (liegt über dem Modal-Hintergrund) -->
-  <canvas id="confettiCanvas" class="fixed inset-0 z-[60] pointer-events-none hidden"></canvas>
+  <canvas id="confettiCanvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
+
+  <!-- Fullscreen Winner GIF Overlay (10 Sekunden) -->
+  <div id="winnerGifOverlay" class="fixed inset-0 z-[65] hidden flex-col items-center justify-center bg-slate-950/95 backdrop-blur-sm">
+    <div id="winnerGifContainer" class="w-full h-full flex items-center justify-center p-0 relative">
+      <img id="winnerGifImg" src="" alt="Gewinner-Animation" class="w-full h-full object-contain sm:max-w-lg sm:max-h-[90vh] sm:rounded-3xl" />
+      <div class="absolute top-6 inset-x-4 text-center pointer-events-none">
+        <div id="winnerGifName" class="inline-block bg-black/55 backdrop-blur-md text-amber-300 font-extrabold text-xl px-5 py-2 rounded-full border border-amber-400/40 shadow-lg"></div>
+      </div>
+      <div class="absolute bottom-8 right-5 flex items-center gap-2">
+        <span id="winnerGifCountdown" class="bg-black/55 backdrop-blur-md text-white/90 text-xs font-bold px-3 py-2 rounded-full">10s</span>
+        <button onclick="skipWinnerGif()" class="touch-btn bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold px-4 py-2 rounded-full border border-white/25 active:scale-95 transition-all">
+          Überspringen →
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Container -->
   <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
@@ -142,21 +158,21 @@
 
     // Alle 15 Charaktere
     const CHARACTER_AVATARS = [
-      { id: 'reh', name: 'Reh', file: 'assets/avatars/ap_deer.jpg', emoji: '🦌', bg: '#f4c6ce' },
-      { id: 'igel', name: 'Igel', file: 'assets/avatars/ap_hedgehog.jpg', emoji: '🦔', bg: '#748de6' },
-      { id: 'waschbaer', name: 'Waschbär', file: 'assets/avatars/ap_raccoon.jpg', emoji: '🦝', bg: '#eca978' },
-      { id: 'eule', name: 'Eule', file: 'assets/avatars/ap_owl.jpg', emoji: '🦉', bg: '#2f7282' },
-      { id: 'baer', name: 'Bär', file: 'assets/avatars/ap_bear.jpg', emoji: '🐻', bg: '#dfd4f0' },
-      { id: 'hase', name: 'Hase', file: 'assets/avatars/ap_rabbit.jpg', emoji: '🐰', bg: '#f7d55b' },
-      { id: 'stinktier', name: 'Stinktier', file: 'assets/avatars/ap_skunk.jpg', emoji: '🦨', bg: '#ee745d' },
-      { id: 'biber', name: 'Biber', file: 'assets/avatars/ap_beaver.jpg', emoji: '🦫', bg: '#7cb9e8' },
-      { id: 'fuchs', name: 'Fuchs', file: 'assets/avatars/ap_fox.jpg', emoji: '🦊', bg: '#b2e3d4' },
-      { id: 'katze', name: 'Katze', file: 'assets/avatars/ap_cat.jpg', emoji: '🐱', bg: '#f9a8d4' },
-      { id: 'hund', name: 'Hund', file: 'assets/avatars/ap_dog.jpg', emoji: '🐶', bg: '#fbbf24' },
-      { id: 'wolf', name: 'Wolf', file: 'assets/avatars/ap_wolf.jpg', emoji: '🐺', bg: '#64748b' },
-      { id: 'pinguin', name: 'Pinguin', file: 'assets/avatars/ap_penguin.jpg', emoji: '🐧', bg: '#38bdf8' },
-      { id: 'tiger', name: 'Tiger', file: 'assets/avatars/ap_tiger.jpg', emoji: '🐯', bg: '#fb923c' },
-      { id: 'schildkroete', name: 'Schildkröte', file: 'assets/avatars/ap_turtle.jpg', emoji: '🐢', bg: '#34d399' }
+      { id: 'reh', name: 'Reh', file: 'assets/avatars/ap_deer.jpg', gif: 'assets/avatars/anim/ap_deer.gif', emoji: '🦌', bg: '#f4c6ce' },
+      { id: 'igel', name: 'Igel', file: 'assets/avatars/ap_hedgehog.jpg', gif: 'assets/avatars/anim/ap_hedgehog.gif', emoji: '🦔', bg: '#748de6' },
+      { id: 'waschbaer', name: 'Waschbär', file: 'assets/avatars/ap_raccoon.jpg', gif: 'assets/avatars/anim/ap_raccoon.gif', emoji: '🦝', bg: '#eca978' },
+      { id: 'eule', name: 'Eule', file: 'assets/avatars/ap_owl.jpg', gif: 'assets/avatars/anim/ap_owl.gif', emoji: '🦉', bg: '#2f7282' },
+      { id: 'baer', name: 'Bär', file: 'assets/avatars/ap_bear.jpg', gif: 'assets/avatars/anim/ap_bear.gif', emoji: '🐻', bg: '#dfd4f0' },
+      { id: 'hase', name: 'Hase', file: 'assets/avatars/ap_rabbit.jpg', gif: 'assets/avatars/anim/ap_rabbit.gif', emoji: '🐰', bg: '#f7d55b' },
+      { id: 'stinktier', name: 'Stinktier', file: 'assets/avatars/ap_skunk.jpg', gif: 'assets/avatars/anim/ap_skunk.gif', emoji: '🦨', bg: '#ee745d' },
+      { id: 'biber', name: 'Biber', file: 'assets/avatars/ap_beaver.jpg', gif: 'assets/avatars/anim/ap_beaver.gif', emoji: '🦫', bg: '#7cb9e8' },
+      { id: 'fuchs', name: 'Fuchs', file: 'assets/avatars/ap_fox.jpg', gif: 'assets/avatars/anim/ap_fox.gif', emoji: '🦊', bg: '#b2e3d4' },
+      { id: 'katze', name: 'Katze', file: 'assets/avatars/ap_cat.jpg', gif: 'assets/avatars/anim/ap_cat.gif', emoji: '🐱', bg: '#f9a8d4' },
+      { id: 'hund', name: 'Hund', file: 'assets/avatars/ap_dog.jpg', gif: 'assets/avatars/anim/ap_dog.gif', emoji: '🐶', bg: '#fbbf24' },
+      { id: 'wolf', name: 'Wolf', file: 'assets/avatars/ap_wolf.jpg', gif: 'assets/avatars/anim/ap_wolf.gif', emoji: '🐺', bg: '#64748b' },
+      { id: 'pinguin', name: 'Pinguin', file: 'assets/avatars/ap_penguin.jpg', gif: 'assets/avatars/anim/ap_penguin.gif', emoji: '🐧', bg: '#38bdf8' },
+      { id: 'tiger', name: 'Tiger', file: 'assets/avatars/ap_tiger.jpg', gif: 'assets/avatars/anim/ap_tiger.gif', emoji: '🐯', bg: '#fb923c' },
+      { id: 'schildkroete', name: 'Schildkröte', file: 'assets/avatars/ap_turtle.jpg', gif: 'assets/avatars/anim/ap_turtle.gif', emoji: '🐢', bg: '#34d399' }
     ];
 
     function getAvatarObj(avatarId) {
@@ -978,14 +994,28 @@
       }, true);
     }
 
-    function finishGamePrompt() {
-      const g = state.activeGame;
-      if (!g) return;
-      const board = getLeaderboard(g);
-      const winners = board.filter(p => p.rank === 1);
-      const winnerLabel = winners.length > 1 ? winners.map(w => escapeHtml(w.name)).join(' & ') : escapeHtml(winners[0].name);
+    let winnerGifTimer = null;
+    let winnerGifInterval = null;
+    let pendingWinnerModalFn = null;
 
-      // Großes, ruhiges Gewinnerbild (ca. 3x so groß wie vorher) ohne Gewippe
+    function skipWinnerGif() {
+      clearTimeout(winnerGifTimer);
+      clearInterval(winnerGifInterval);
+      winnerGifTimer = null;
+      winnerGifInterval = null;
+      const overlay = document.getElementById('winnerGifOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      if (typeof pendingWinnerModalFn === 'function') {
+        const fn = pendingWinnerModalFn;
+        pendingWinnerModalFn = null;
+        fn();
+      }
+    }
+
+    function showWinnerSummaryModal(g, board, winners, winnerLabel) {
       const winnerAvatarsHtml = winners.map(w => `
         <div class="relative inline-block">
           ${renderAvatar(
@@ -1028,9 +1058,55 @@
           </button>
         </div>
       `);
-
-      // Konfetti direkt starten!
       startConfetti();
+    }
+
+    function finishGamePrompt() {
+      const g = state.activeGame;
+      if (!g) return;
+      const board = getLeaderboard(g);
+      const winners = board.filter(p => p.rank === 1);
+      const winnerLabel = winners.length > 1 ? winners.map(w => escapeHtml(w.name)).join(' & ') : escapeHtml(winners[0].name);
+
+      // Prüfen, ob für den Gewinner (bei Gleichstand den ersten mit GIF) ein animiertes GIF hinterlegt ist
+      const winnerWithGif = winners.find(w => {
+        const av = getAvatarObj(w.avatarId);
+        return av && av.gif;
+      });
+
+      if (winnerWithGif) {
+        const av = getAvatarObj(winnerWithGif.avatarId);
+        const overlay = document.getElementById('winnerGifOverlay');
+        const img = document.getElementById('winnerGifImg');
+        const nameEl = document.getElementById('winnerGifName');
+        const countEl = document.getElementById('winnerGifCountdown');
+
+        pendingWinnerModalFn = () => showWinnerSummaryModal(g, board, winners, winnerLabel);
+
+        // Falls das GIF nicht geladen werden kann, sofort zur normalen Siegerehrung springen
+        img.onerror = () => skipWinnerGif();
+        img.src = av.gif;
+        nameEl.textContent = `🏆 ${winnerLabel} gewinnt!`;
+        let secs = 10;
+        countEl.textContent = `${secs}s`;
+
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        startConfetti();
+
+        clearInterval(winnerGifInterval);
+        clearTimeout(winnerGifTimer);
+        winnerGifInterval = setInterval(() => {
+          secs -= 1;
+          if (secs >= 0) countEl.textContent = `${secs}s`;
+        }, 1000);
+
+        winnerGifTimer = setTimeout(() => {
+          skipWinnerGif();
+        }, 10000);
+      } else {
+        showWinnerSummaryModal(g, board, winners, winnerLabel);
+      }
     }
 
     function saveAndCloseGame() {
