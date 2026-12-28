@@ -1,0 +1,17 @@
+{
+  "name": "Brettspiel-Tracker",
+  "short_name": "Spiel-Tracker",
+  "description": "Mobile App für Brettspiel-Vorlagen, Rundenverlauf, Rangliste und Charakter-Avatare.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "assets/avatars/ap_fox.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
