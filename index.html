@@ -45,8 +45,6 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.22s ease-out forwards; }
-
-    /* Ruhiger, großer Gewinner-Rahmen (ohne Gewippe) */
     .winner-hero {
       box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.75), 0 0 45px rgba(250, 204, 21, 0.35), 0 20px 45px rgba(0, 0, 0, 0.55);
       border-radius: 9999px;
@@ -55,7 +53,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -71,10 +68,8 @@
     </div>
   </header>
 
-  <!-- Main Content Area -->
   <main id="appMain" class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 safe-bottom"></main>
 
-  <!-- Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 nav-safe">
     <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
       <button onclick="navigate('play')" data-nav="play" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
@@ -100,21 +95,23 @@
     </div>
   </nav>
 
-  <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
     <div id="toastInner" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl shadow-black/40 flex items-center gap-2 whitespace-nowrap">
     </div>
   </div>
 
-  <!-- Confetti Canvas (liegt über dem Modal-Hintergrund) -->
   <canvas id="confettiCanvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
 
-  <!-- Fullscreen Winner GIF Overlay (10 Sekunden) -->
   <div id="winnerGifOverlay" class="fixed inset-0 z-[65] hidden flex-col items-center justify-center bg-slate-950/95 backdrop-blur-sm">
     <div id="winnerGifContainer" class="w-full h-full flex items-center justify-center p-0 relative">
       <img id="winnerGifImg" src="" alt="Gewinner-Animation" class="w-full h-full object-contain sm:max-w-lg sm:max-h-[90vh] sm:rounded-3xl" />
       <div class="absolute top-6 inset-x-4 text-center pointer-events-none">
         <div id="winnerGifName" class="inline-block bg-black/55 backdrop-blur-md text-amber-300 font-extrabold text-xl px-5 py-2 rounded-full border border-amber-400/40 shadow-lg"></div>
+      </div>
+      <div class="absolute bottom-8 left-5">
+        <button id="overlayMuteBtn" onclick="toggleSoundEnabled()" class="touch-btn bg-black/55 hover:bg-black/70 backdrop-blur-md text-white text-sm font-bold px-3.5 py-2 rounded-full border border-white/25 active:scale-95 transition-all" title="Sound ein/aus">
+          🔊
+        </button>
       </div>
       <div class="absolute bottom-8 right-5 flex items-center gap-2">
         <span id="winnerGifCountdown" class="bg-black/55 backdrop-blur-md text-white/90 text-xs font-bold px-3 py-2 rounded-full">10s</span>
@@ -125,7 +122,6 @@
     </div>
   </div>
 
-  <!-- Modal Container -->
   <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div id="modalBox" class="relative w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
       <div class="relative z-10 flex items-center justify-between px-5 py-4 border-b border-slate-800">
@@ -137,26 +133,14 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. STATE & STORAGE (localStorage)
-    // =========================================================================
     const STORAGE_KEY = 'brettspiel_tracker_v2';
 
     const EMOJI_OPTIONS = ['🎲', '🏝️', '🐦', '🏰', '⚔️', '🚂', '🌿', '🧙', '🧩', '🃏', '💎', '🚀', '🐑', '⚓', '🎯', '🏆'];
     const PLAYER_COLORS = [
-      '#6366f1', // Indigo
-      '#10b981', // Emerald
-      '#f59e0b', // Amber
-      '#ec4899', // Pink
-      '#06b6d4', // Cyan
-      '#ef4444', // Red
-      '#8b5cf6', // Violet
-      '#84cc16', // Lime
-      '#f97316', // Orange
-      '#14b8a6'  // Teal
+      '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4',
+      '#ef4444', '#8b5cf6', '#84cc16', '#f97316', '#14b8a6'
     ];
 
-    // Alle 15 Charaktere
     const CHARACTER_AVATARS = [
       { id: 'reh', name: 'Reh', file: 'assets/avatars/ap_deer.jpg', gif: 'assets/avatars/anim/ap_deer.gif', emoji: '🦌', bg: '#f4c6ce' },
       { id: 'igel', name: 'Igel', file: 'assets/avatars/ap_hedgehog.jpg', gif: 'assets/avatars/anim/ap_hedgehog.gif', emoji: '🦔', bg: '#748de6' },
@@ -181,9 +165,7 @@
 
     function getAvatarSrc(avatarId) {
       const av = getAvatarObj(avatarId);
-      if (!av) return '';
-      if (state.avatarImages && state.avatarImages[av.id]) return state.avatarImages[av.id];
-      return av.file;
+      return av ? av.file : '';
     }
 
     function renderAvatar(player, sizeClass = 'w-9 h-9', textSizeClass = 'text-base', ringClass = '') {
@@ -206,26 +188,46 @@
       return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    // Wizard-Standardvorlage (60 Karten / Spielerzahl: 3->20, 4->15, 5->12, 6->10 Runden)
+    function getWizardTemplate() {
+      return {
+        id: 'tpl_wizard',
+        name: 'Wizard',
+        icon: '🧙',
+        mode: 'wizard',
+        lowestWins: false,
+        categories: [
+          { id: 'wiz_bid', name: 'Ansage', weight: 1, allowNegative: false },
+          { id: 'wiz_tricks', name: 'Stiche', weight: 1, allowNegative: false }
+        ]
+      };
+    }
+
+    function getWizardRoundCount(playerCount) {
+      if (playerCount <= 0) return 15;
+      return Math.max(1, Math.floor(60 / playerCount));
+    }
+
+    function calcWizardRoundPoints(bid, tricks) {
+      const b = Number(bid || 0);
+      const t = Number(tricks || 0);
+      if (b === t) return 20 + t * 10;
+      return -Math.abs(b - t) * 10;
+    }
+
     function getDefaultState() {
       return {
         templates: [
+          getWizardTemplate(),
           {
-            id: 'tpl_qwirkle',
-            name: 'Qwirkle',
-            icon: '🧩',
-            mode: 'round',
-            lowestWins: false,
+            id: 'tpl_qwirkle', name: 'Qwirkle', icon: '🧩', mode: 'round', lowestWins: false,
             categories: [
               { id: 'q_punkte', name: 'Punkte', weight: 1, allowNegative: false },
               { id: 'q_qwirkle', name: 'QWIRKLE', weight: 12, allowNegative: false }
             ]
           },
           {
-            id: 'tpl_catan',
-            name: 'Catan',
-            icon: '🏝️',
-            mode: 'final',
-            lowestWins: false,
+            id: 'tpl_catan', name: 'Catan', icon: '🏝️', mode: 'final', lowestWins: false,
             categories: [
               { id: 'c1', name: 'Siedlungen', weight: 1, allowNegative: false },
               { id: 'c2', name: 'Städte', weight: 2, allowNegative: false },
@@ -235,11 +237,7 @@
             ]
           },
           {
-            id: 'tpl_wingspan',
-            name: 'Flügelschlag',
-            icon: '🐦',
-            mode: 'final',
-            lowestWins: false,
+            id: 'tpl_wingspan', name: 'Flügelschlag', icon: '🐦', mode: 'final', lowestWins: false,
             categories: [
               { id: 'w1', name: 'Vögel', weight: 1, allowNegative: false },
               { id: 'w2', name: 'Bonuskarten', weight: 1, allowNegative: false },
@@ -250,14 +248,8 @@
             ]
           },
           {
-            id: 'tpl_simple',
-            name: 'Einfache Punkte',
-            icon: '🎲',
-            mode: 'simple',
-            lowestWins: false,
-            categories: [
-              { id: 's1', name: 'Punkte', weight: 1, allowNegative: true }
-            ]
+            id: 'tpl_simple', name: 'Einfache Punkte', icon: '🎲', mode: 'simple', lowestWins: false,
+            categories: [{ id: 's1', name: 'Punkte', weight: 1, allowNegative: true }]
           }
         ],
         players: [
@@ -267,6 +259,7 @@
           { id: 'p_elli', name: 'Elli', color: '#ec4899', avatarId: 'stinktier' }
         ],
         avatarImages: {},
+        soundEnabled: true,
         activeGame: null,
         history: []
       };
@@ -274,7 +267,7 @@
 
     let state = loadState();
     let currentTab = 'play';
-    let activeGameSubTab = 'score'; // 'score' | 'rounds' | 'rank'
+    let activeGameSubTab = 'score';
     let selectedRoundIdx = 0;
     let selectedPlayerIdsForNewGame = [];
     let newGameTemplateId = null;
@@ -288,9 +281,14 @@
         if (!parsed.players) parsed.players = [];
         if (!parsed.history) parsed.history = [];
         if (!parsed.avatarImages) parsed.avatarImages = {};
+        if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = true;
+
+        // Wizard automatisch bei bestehenden Nutzern nachrüsten, falls noch nicht vorhanden
+        if (!parsed.templates.some(t => t.id === 'tpl_wizard' || t.mode === 'wizard')) {
+          parsed.templates.unshift(getWizardTemplate());
+        }
         return parsed;
       } catch (e) {
-        console.error('Fehler beim Laden:', e);
         return getDefaultState();
       }
     }
@@ -304,7 +302,71 @@
     }
 
     // =========================================================================
-    // 1.5 CONFETTI ANIMATION (Canvas)
+    // WEB AUDIO FANFARE
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playVictoryFanfare(force = false) {
+      if (!force && !state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + 0.04;
+      const notes = [
+        { freq: 523.25, start: 0.00, dur: 0.14, gain: 0.16, type: 'triangle' },
+        { freq: 659.25, start: 0.13, dur: 0.14, gain: 0.16, type: 'triangle' },
+        { freq: 783.99, start: 0.26, dur: 0.14, gain: 0.18, type: 'triangle' },
+        { freq: 1046.50, start: 0.40, dur: 0.85, gain: 0.22, type: 'triangle' },
+        { freq: 523.25, start: 0.40, dur: 0.85, gain: 0.09, type: 'sine' },
+        { freq: 659.25, start: 0.40, dur: 0.85, gain: 0.09, type: 'sine' },
+        { freq: 783.99, start: 0.40, dur: 0.85, gain: 0.09, type: 'sine' }
+      ];
+
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = n.type;
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        gain.gain.setValueAtTime(0.0001, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.03);
+      });
+    }
+
+    function toggleSoundEnabled() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateMuteButtons();
+      if (state.soundEnabled) {
+        playVictoryFanfare(true);
+        showToast('Sound aktiviert 🔊', 'bg-indigo-600');
+      } else {
+        showToast('Sound stummgeschaltet 🔇', 'bg-slate-700');
+      }
+      if (currentTab === 'settings') render();
+    }
+
+    function updateMuteButtons() {
+      const btn = document.getElementById('overlayMuteBtn');
+      if (btn) btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // CONFETTI
     // =========================================================================
     let confettiAnimId = null;
     let confettiPieces = [];
@@ -336,17 +398,12 @@
       function draw() {
         const elapsed = Date.now() - startTime;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
         let alive = 0;
         confettiPieces.forEach(p => {
           p.x += p.vx + Math.sin(elapsed * 0.002 + p.angle * 0.05) * 0.7;
           p.y += p.vy;
           p.angle += p.vAngle;
-
-          if (elapsed > 3500) {
-            p.opacity = Math.max(0, p.opacity - 0.02);
-          }
-
+          if (elapsed > 3500) p.opacity = Math.max(0, p.opacity - 0.02);
           if (p.opacity > 0 && p.y < canvas.height + 30) {
             alive++;
             ctx.save();
@@ -358,12 +415,8 @@
             ctx.restore();
           }
         });
-
-        if (alive > 0) {
-          confettiAnimId = requestAnimationFrame(draw);
-        } else {
-          stopConfetti();
-        }
+        if (alive > 0) confettiAnimId = requestAnimationFrame(draw);
+        else stopConfetti();
       }
       confettiAnimId = requestAnimationFrame(draw);
     }
@@ -381,9 +434,6 @@
       }
     }
 
-    // =========================================================================
-    // 2. UI HELPERS (Toast, Modal, Confirm, Navigation)
-    // =========================================================================
     let toastTimer = null;
     function showToast(message, bgClass = 'bg-emerald-600') {
       const toast = document.getElementById('toast');
@@ -414,15 +464,15 @@
       overlay.classList.remove('flex');
     }
 
-    function openConfirm(title, message, confirmLabel, onConfirm, isDanger = false) {
+    function openConfirm(title, message, confirmLabel, onConfirm, isDanger = false, cancelLabel = 'Abbrechen') {
       const btnClass = isDanger
         ? 'bg-red-600 hover:bg-red-500 text-white'
         : 'bg-indigo-600 hover:bg-indigo-500 text-white';
       openModal(title, `
         <p class="text-slate-300 text-sm leading-relaxed mb-6">${message}</p>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="closeModal()" class="touch-btn rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">Abbrechen</button>
-          <button id="confirmActionBtn" class="touch-btn rounded-2xl ${btnClass} font-semibold text-sm">${confirmLabel}</button>
+          <button onclick="closeModal()" class="touch-btn rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">${escapeHtml(cancelLabel)}</button>
+          <button id="confirmActionBtn" class="touch-btn rounded-2xl ${btnClass} font-semibold text-sm">${escapeHtml(confirmLabel)}</button>
         </div>
       `);
       document.getElementById('confirmActionBtn').onclick = () => {
@@ -450,16 +500,29 @@
         .replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // 3. SCORE CALCULATION
-    // =========================================================================
     function getCategoryDisplay(cat) {
       if (cat.weight && cat.weight !== 1) return `${cat.name} (×${cat.weight})`;
       return cat.name;
     }
 
+    function getModeLabel(mode) {
+      if (mode === 'wizard') return 'Fest definierte Runden (60 ÷ Spieler)';
+      if (mode === 'round') return 'Rundenweise';
+      if (mode === 'final') return 'Endwertung';
+      return 'Einfach';
+    }
+
     function calcPlayerTotal(game, playerId) {
       const tpl = game.templateSnapshot;
+      if (tpl.mode === 'wizard') {
+        let total = 0;
+        game.rounds.forEach(round => {
+          const pScores = round.scores[playerId];
+          if (!pScores) return;
+          total += calcWizardRoundPoints(pScores.wiz_bid, pScores.wiz_tricks);
+        });
+        return total;
+      }
       let total = 0;
       game.rounds.forEach(round => {
         const pScores = round.scores[playerId] || {};
@@ -471,39 +534,17 @@
       return Math.round(total * 100) / 100;
     }
 
-    function calcPlayerCategoryTotal(game, playerId, catId) {
-      const cat = game.templateSnapshot.categories.find(c => c.id === catId);
-      const weight = cat ? (Number(cat.weight) || 1) : 1;
-      let sum = 0;
-      game.rounds.forEach(round => {
-        const pScores = round.scores[playerId] || {};
-        sum += Number(pScores[catId] || 0) * weight;
-      });
-      return Math.round(sum * 100) / 100;
-    }
-
     function getLeaderboard(game) {
-      const list = game.players.map(p => ({
-        ...p,
-        total: calcPlayerTotal(game, p.id)
-      }));
-      list.sort((a, b) => {
-        if (game.templateSnapshot.lowestWins) return a.total - b.total;
-        return b.total - a.total;
-      });
+      const list = game.players.map(p => ({ ...p, total: calcPlayerTotal(game, p.id) }));
+      list.sort((a, b) => game.templateSnapshot.lowestWins ? a.total - b.total : b.total - a.total);
       let currentRank = 1;
       for (let i = 0; i < list.length; i++) {
-        if (i > 0 && list[i].total !== list[i - 1].total) {
-          currentRank = i + 1;
-        }
+        if (i > 0 && list[i].total !== list[i - 1].total) currentRank = i + 1;
         list[i].rank = currentRank;
       }
       return list;
     }
 
-    // =========================================================================
-    // 4. MAIN RENDER DISPATCHER
-    // =========================================================================
     function render() {
       const main = document.getElementById('appMain');
       const titleEl = document.getElementById('headerTitle');
@@ -515,12 +556,12 @@
         if (state.activeGame) {
           const g = state.activeGame;
           titleEl.textContent = `${g.templateSnapshot.icon} ${g.templateSnapshot.name}`;
-          subEl.textContent = g.templateSnapshot.lowestWins ? 'Niedrigste Punktzahl gewinnt' : 'Höchste Punktzahl gewinnt';
-          actionsEl.innerHTML = `
-            <button onclick="finishGamePrompt()" class="touch-btn px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20">
-              Beenden
-            </button>
-          `;
+          if (g.templateSnapshot.mode === 'wizard') {
+            subEl.textContent = `Runde ${selectedRoundIdx + 1} von ${g.rounds.length} · ${g.players.length} Spieler`;
+          } else {
+            subEl.textContent = g.templateSnapshot.lowestWins ? 'Niedrigste Punktzahl gewinnt' : 'Höchste Punktzahl gewinnt';
+          }
+          actionsEl.innerHTML = `<button onclick="finishGamePrompt()" class="touch-btn px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20">Beenden</button>`;
           main.innerHTML = renderActiveGame();
         } else {
           titleEl.textContent = 'Brettspiel-Tracker';
@@ -530,20 +571,12 @@
       } else if (currentTab === 'templates') {
         titleEl.textContent = 'Spielesammlung';
         subEl.textContent = `${state.templates.length} gespeicherte Vorlagen`;
-        actionsEl.innerHTML = `
-          <button onclick="openTemplateEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-            + Neu
-          </button>
-        `;
+        actionsEl.innerHTML = `<button onclick="openTemplateEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ Neu</button>`;
         main.innerHTML = renderTemplates();
       } else if (currentTab === 'players') {
         titleEl.textContent = 'Spieler';
         subEl.textContent = `${state.players.length} Personen gespeichert`;
-        actionsEl.innerHTML = `
-          <button onclick="openPlayerEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-            + Spieler
-          </button>
-        `;
+        actionsEl.innerHTML = `<button onclick="openPlayerEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ Spieler</button>`;
         main.innerHTML = renderPlayers();
       } else if (currentTab === 'history') {
         titleEl.textContent = 'Spielverlauf';
@@ -556,36 +589,40 @@
       }
     }
 
-    // =========================================================================
-    // 5. VIEW: NEW GAME SETUP
-    // =========================================================================
     function renderNewGameSetup() {
-      if (!newGameTemplateId && state.templates.length > 0) {
-        newGameTemplateId = state.templates[0].id;
-      }
+      if (!newGameTemplateId && state.templates.length > 0) newGameTemplateId = state.templates[0].id;
+      const selectedTpl = state.templates.find(t => t.id === newGameTemplateId);
 
       const tplCards = state.templates.map(t => {
         const selected = t.id === newGameTemplateId;
-        const modeLabel = t.mode === 'round' ? 'Rundenweise' : t.mode === 'final' ? 'Endwertung' : 'Einfach';
+        const modeLabel = getModeLabel(t.mode);
+        const subText = t.mode === 'wizard'
+          ? `${modeLabel} · 20 + 10/Stich bzw. −10/Abw.`
+          : `${modeLabel} · ${t.categories.length} Kategorien${t.lowestWins ? ' · Wenigste gewinnt' : ''}`;
         return `
           <button onclick="selectNewGameTemplate('${t.id}')" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 ${
-            selected
-              ? 'bg-indigo-600/20 border-indigo-500 ring-1 ring-indigo-500'
-              : 'bg-card border-slate-800 hover:border-slate-700'
+            selected ? 'bg-indigo-600/20 border-indigo-500 ring-1 ring-indigo-500' : 'bg-card border-slate-800 hover:border-slate-700'
           }">
             <div class="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
             <div class="flex-1 min-w-0">
               <div class="font-bold text-white truncate">${escapeHtml(t.name)}</div>
-              <div class="text-xs text-slate-400 truncate">${modeLabel} · ${t.categories.length} Kategorien${t.lowestWins ? ' · Wenigste gewinnt' : ''}</div>
+              <div class="text-xs text-slate-400 truncate">${subText}</div>
             </div>
             <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
               selected ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600'
-            }">
-              ${selected ? '✓' : ''}
-            </div>
+            }">${selected ? '✓' : ''}</div>
           </button>
         `;
       }).join('');
+
+      const wizardInfo = selectedTpl?.mode === 'wizard' ? `
+        <div class="mt-3 p-3 rounded-2xl bg-indigo-950/50 border border-indigo-500/30 text-xs text-indigo-200 leading-relaxed">
+          <div class="font-bold text-indigo-300 mb-0.5">🧙 Feste Rundenanzahl bei Wizard (60 Karten):</div>
+          ${selectedPlayerIdsForNewGame.length >= 1
+            ? `Bei <b>${selectedPlayerIdsForNewGame.length} ${selectedPlayerIdsForNewGame.length === 1 ? 'Spieler' : 'Spielern'}</b> werden automatisch <b>${getWizardRoundCount(selectedPlayerIdsForNewGame.length)} Runden</b> angelegt.`
+            : '3 Spieler: <b>20 Runden</b> · 4 Spieler: <b>15 Runden</b> · 5 Spieler: <b>12 Runden</b> · 6 Spieler: <b>10 Runden</b>.'}
+        </div>
+      ` : '';
 
       const selectedChips = selectedPlayerIdsForNewGame.map((pid, idx) => {
         const p = state.players.find(x => x.id === pid);
@@ -619,9 +656,7 @@
         const isSel = selectedPlayerIdsForNewGame.includes(p.id);
         return `
           <button onclick="togglePlayerForNewGame('${p.id}')" class="touch-btn p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all ${
-            isSel
-              ? 'bg-emerald-500/15 border-emerald-500/70 text-white'
-              : 'bg-card border-slate-800 text-slate-300 hover:border-slate-700'
+            isSel ? 'bg-emerald-500/15 border-emerald-500/70 text-white' : 'bg-card border-slate-800 text-slate-300 hover:border-slate-700'
           }">
             ${renderAvatar(p, 'w-9 h-9', 'text-lg', isSel ? 'ring-2 ring-emerald-400' : '')}
             <span class="text-sm font-semibold truncate flex-1 text-left">${escapeHtml(p.name)}</span>
@@ -639,440 +674,269 @@
               <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">1. Spiel wählen</h2>
               <button onclick="navigate('templates')" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">Verwalten</button>
             </div>
-            ${state.templates.length ? `<div class="space-y-2.5">${tplCards}</div>` : `
-              <div class="text-center py-6">
-                <p class="text-slate-400 text-sm mb-3">Noch keine Vorlagen vorhanden.</p>
-                <button onclick="openTemplateEditor(null)" class="touch-btn px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Erste Vorlage erstellen</button>
-              </div>
-            `}
+            ${state.templates.length ? `<div class="space-y-2.5">${tplCards}</div>` : ''}
+            ${wizardInfo}
           </section>
-
           <section class="bg-card/50 border border-slate-800/80 rounded-3xl p-4">
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">2. Mitspieler (${selectedPlayerIdsForNewGame.length})</h2>
               <button onclick="openPlayerEditor(null)" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">+ Neuer Spieler</button>
             </div>
-            ${state.players.length ? `<div class="grid grid-cols-2 gap-2.5 mb-3">${playerGrid}</div>` : `
-              <p class="text-slate-400 text-sm py-3">Füge zuerst Spieler hinzu.</p>
-            `}
-            ${selectedPlayerIdsForNewGame.length > 0 ? `
-              <div class="mt-3 pt-3 border-t border-slate-800">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Reihenfolge</div>
-                <div class="space-y-2">${selectedChips}</div>
-              </div>
-            ` : ''}
+            ${state.players.length ? `<div class="grid grid-cols-2 gap-2.5 mb-3">${playerGrid}</div>` : ''}
+            ${selectedPlayerIdsForNewGame.length > 0 ? `<div class="mt-3 pt-3 border-t border-slate-800"><div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Reihenfolge</div><div class="space-y-2">${selectedChips}</div></div>` : ''}
           </section>
-
           <button onclick="startNewGame()" ${canStart ? '' : 'disabled'} class="w-full touch-btn py-4 rounded-2xl font-bold text-base shadow-xl transition-all ${
-            canStart
-              ? 'bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white shadow-indigo-900/40 active:scale-[0.98]'
-              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-          }">
-            🎲 Spiel starten
-          </button>
+            canStart ? 'bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white shadow-indigo-900/40 active:scale-[0.98]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+          }">🎲 Spiel starten</button>
         </div>
       `;
     }
 
-    function selectNewGameTemplate(id) {
-      newGameTemplateId = id;
-      render();
-    }
-
+    function selectNewGameTemplate(id) { newGameTemplateId = id; render(); }
     function togglePlayerForNewGame(pid) {
       const idx = selectedPlayerIdsForNewGame.indexOf(pid);
       if (idx >= 0) selectedPlayerIdsForNewGame.splice(idx, 1);
       else selectedPlayerIdsForNewGame.push(pid);
       render();
     }
-
     function moveSelectedPlayer(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= selectedPlayerIdsForNewGame.length) return;
-      const arr = selectedPlayerIdsForNewGame;
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      [selectedPlayerIdsForNewGame[idx], selectedPlayerIdsForNewGame[target]] = [selectedPlayerIdsForNewGame[target], selectedPlayerIdsForNewGame[idx]];
       render();
     }
-
     function startNewGame() {
       const tpl = state.templates.find(t => t.id === newGameTemplateId);
       if (!tpl || selectedPlayerIdsForNewGame.length === 0) return;
-      const players = selectedPlayerIdsForNewGame
-        .map(id => state.players.find(p => p.id === id))
-        .filter(Boolean)
-        .map(p => ({ id: p.id, name: p.name, color: p.color, avatarId: p.avatarId || null }));
+      const players = selectedPlayerIdsForNewGame.map(id => state.players.find(p => p.id === id)).filter(Boolean).map(p => ({ id: p.id, name: p.name, color: p.color, avatarId: p.avatarId || null }));
 
-      const firstRoundScores = {};
-      players.forEach(p => {
-        firstRoundScores[p.id] = {};
-        tpl.categories.forEach(c => { firstRoundScores[p.id][c.id] = 0; });
-      });
+      let rounds = [];
+      if (tpl.mode === 'wizard') {
+        const totalRounds = getWizardRoundCount(players.length);
+        for (let r = 1; r <= totalRounds; r++) {
+          const scores = {};
+          players.forEach(p => { scores[p.id] = { wiz_bid: 0, wiz_tricks: 0 }; });
+          rounds.push({
+            id: generateId('rnd'),
+            label: `Runde ${r}`,
+            cards: r,
+            scores
+          });
+        }
+      } else {
+        const firstRoundScores = {};
+        players.forEach(p => { firstRoundScores[p.id] = {}; tpl.categories.forEach(c => { firstRoundScores[p.id][c.id] = 0; }); });
+        rounds = [{ id: generateId('rnd'), label: tpl.mode === 'final' ? 'Endwertung' : 'Runde 1', scores: firstRoundScores }];
+      }
 
       state.activeGame = {
-        id: generateId('game'),
-        startedAt: new Date().toISOString(),
-        templateSnapshot: JSON.parse(JSON.stringify(tpl)),
-        players,
-        rounds: [
-          {
-            id: generateId('rnd'),
-            label: tpl.mode === 'final' ? 'Endwertung' : 'Runde 1',
-            scores: firstRoundScores
-          }
-        ]
+        id: generateId('game'), startedAt: new Date().toISOString(), templateSnapshot: JSON.parse(JSON.stringify(tpl)), players, rounds
       };
-      selectedRoundIdx = 0;
-      activeGameSubTab = 'score';
-      saveState();
-      render();
-      showToast('Spiel gestartet!');
+      selectedRoundIdx = 0; activeGameSubTab = 'score'; saveState(); render();
+      showToast(tpl.mode === 'wizard' ? `Wizard gestartet (${rounds.length} Runden)` : 'Spiel gestartet!');
     }
 
-    // =========================================================================
-    // 6. VIEW: ACTIVE GAME (Live Scoring, Round History, Leaderboard)
-    // =========================================================================
     function renderActiveGame() {
-      const g = state.activeGame;
-      const tpl = g.templateSnapshot;
+      const g = state.activeGame; const tpl = g.templateSnapshot;
       if (selectedRoundIdx >= g.rounds.length) selectedRoundIdx = g.rounds.length - 1;
+      const isWizard = tpl.mode === 'wizard';
 
       const subNav = `
         <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 mb-4">
-          <button onclick="setActiveSubTab('score')" class="touch-btn py-2 rounded-xl text-xs font-bold transition-all ${activeGameSubTab === 'score' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">
-            Punkte
-          </button>
-          <button onclick="setActiveSubTab('rounds')" class="touch-btn py-2 rounded-xl text-xs font-bold transition-all ${activeGameSubTab === 'rounds' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">
-            Runden (${g.rounds.length})
-          </button>
-          <button onclick="setActiveSubTab('rank')" class="touch-btn py-2 rounded-xl text-xs font-bold transition-all ${activeGameSubTab === 'rank' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">
-            Rangliste
-          </button>
+          <button onclick="setActiveSubTab('score')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'score' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Punkte</button>
+          <button onclick="setActiveSubTab('rounds')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rounds' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Runden (${g.rounds.length})</button>
+          <button onclick="setActiveSubTab('rank')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rank' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Rangliste</button>
         </div>
       `;
 
       let content = '';
-
       if (activeGameSubTab === 'score') {
         const currentRound = g.rounds[selectedRoundIdx];
-
         const roundSelector = tpl.mode !== 'final' ? `
           <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
-            ${g.rounds.map((r, idx) => `
-              <button onclick="selectRound(${idx})" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${
-                idx === selectedRoundIdx
-                  ? 'bg-emerald-600 border-emerald-500 text-white'
-                  : 'bg-card border-slate-800 text-slate-300'
-              }">${escapeHtml(r.label)}</button>
-            `).join('')}
-            <button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 text-indigo-300">
-              + Runde
-            </button>
+            ${g.rounds.map((r, idx) => `<button onclick="selectRound(${idx})" class="touch-btn px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border ${idx === selectedRoundIdx ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-card border-slate-800 text-slate-300'}">${isWizard ? `R${idx + 1}` : escapeHtml(r.label)}</button>`).join('')}
+            ${!isWizard ? `<button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 text-indigo-300">+ Runde</button>` : ''}
+          </div>` : '';
+
+        const wizardBanner = isWizard ? `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-indigo-500/30 rounded-2xl px-4 py-2.5 mb-3 text-xs">
+            <span class="font-bold text-indigo-300">Runde ${selectedRoundIdx + 1} / ${g.rounds.length} (${currentRound.cards || selectedRoundIdx + 1} ${(currentRound.cards || selectedRoundIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>
+            <span class="text-slate-400">20 + 10/Stich · −10/Abw.</span>
           </div>
         ` : '';
 
         const playerCards = g.players.map(p => {
-          const total = calcPlayerTotal(g, p.id);
-          const pScores = currentRound.scores[p.id] || {};
+          const total = calcPlayerTotal(g, p.id); const pScores = currentRound.scores[p.id] || {};
+          let catRows = '';
 
-          const catRows = tpl.categories.map(cat => {
-            const val = Number(pScores[cat.id] || 0);
-            const weightInfo = (cat.weight && cat.weight !== 1) ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">×${cat.weight}</span>` : '';
-            const subTotal = Math.round(val * (Number(cat.weight) || 1) * 100) / 100;
-            return `
-              <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-800/80 first:border-t-0 first:pt-0">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-sm font-medium text-slate-200 truncate">${escapeHtml(cat.name)}</span>
-                    ${weightInfo}
-                  </div>
-                  ${cat.weight && cat.weight !== 1 ? `<div class="text-[11px] text-slate-500">= ${subTotal} Pkt.</div>` : ''}
-                </div>
+          if (isWizard) {
+            const bid = Number(pScores.wiz_bid || 0);
+            const tricks = Number(pScores.wiz_tricks || 0);
+            const rndPts = calcWizardRoundPoints(bid, tricks);
+            const ptsClass = rndPts > 0 ? 'text-emerald-400' : rndPts < 0 ? 'text-red-400' : 'text-slate-400';
+            const ptsLabel = rndPts > 0 ? `+${rndPts}` : `${rndPts}`;
+
+            catRows = `
+              <div class="flex items-center justify-between gap-2 py-2 first:pt-0">
+                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200">Ansage</span></div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="adjustScore('${p.id}', '${cat.id}', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xl flex items-center justify-center">−</button>
-                  <input type="number" inputmode="numeric" value="${val}"
-                    onchange="setScoreDirect('${p.id}', '${cat.id}', this.value)"
-                    class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base focus:outline-none focus:border-indigo-500" />
-                  <button onclick="adjustScore('${p.id}', '${cat.id}', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xl flex items-center justify-center">+</button>
+                  <button onclick="adjustScore('${p.id}', 'wiz_bid', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
+                  <input type="number" inputmode="numeric" value="${bid}" onchange="setScoreDirect('${p.id}', 'wiz_bid', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
+                  <button onclick="adjustScore('${p.id}', 'wiz_bid', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
                 </div>
               </div>
+              <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-800/80">
+                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200">Gemachte Stiche</span></div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
+                  <input type="number" inputmode="numeric" value="${tricks}" onchange="setScoreDirect('${p.id}', 'wiz_tricks', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
+                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                <span class="text-slate-400">Punkte diese Runde:</span>
+                <span class="font-extrabold ${ptsClass}">${ptsLabel} Pkt.</span>
+              </div>
             `;
-          }).join('');
+          } else {
+            catRows = tpl.categories.map(cat => {
+              const val = Number(pScores[cat.id] || 0);
+              const weightInfo = (cat.weight && cat.weight !== 1) ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">×${cat.weight}</span>` : '';
+              return `
+                <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-800/80 first:border-t-0 first:pt-0">
+                  <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200 truncate">${escapeHtml(cat.name)}</span> ${weightInfo}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="adjustScore('${p.id}', '${cat.id}', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
+                    <input type="number" inputmode="numeric" value="${val}" onchange="setScoreDirect('${p.id}', '${cat.id}', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
+                    <button onclick="adjustScore('${p.id}', '${cat.id}', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
+                  </div>
+                </div>`;
+            }).join('');
+          }
 
           return `
             <div class="bg-card border border-slate-800 rounded-3xl p-4 shadow-sm">
               <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  ${renderAvatar(p, 'w-11 h-11', 'text-2xl', 'shadow ring-2 ring-slate-700/80')}
-                  <div class="min-w-0">
-                    <div class="font-bold text-white text-base leading-tight truncate">${escapeHtml(p.name)}</div>
-                    <div class="text-[11px] text-slate-400">${escapeHtml(currentRound.label)}</div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Gesamt</div>
-                  <div class="text-xl font-extrabold text-emerald-400 leading-tight">${total}</div>
-                </div>
+                <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', 'shadow ring-2 ring-slate-700/80')}<div class="font-bold text-white text-base truncate">${escapeHtml(p.name)}</div></div>
+                <div class="text-right shrink-0"><div class="text-[10px] uppercase text-slate-400 font-semibold">Gesamt</div><div class="text-xl font-extrabold text-emerald-400">${total}</div></div>
               </div>
               <div>${catRows}</div>
-            </div>
-          `;
+            </div>`;
         }).join('');
 
-        content = `
-          ${roundSelector}
-          <div class="space-y-3.5">${playerCards}</div>
-          ${tpl.mode !== 'final' ? `
-            <button onclick="addRound()" class="w-full mt-4 touch-btn py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 font-bold text-sm">
-              + Nächste Runde hinzufügen
-            </button>
-          ` : ''}
-          <button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/80 hover:text-red-400 text-xs font-semibold">
-            Laufendes Spiel abbrechen
-          </button>
-        `;
+        const wizardNavBtns = isWizard ? `
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <button onclick="selectRound(${selectedRoundIdx - 1})" ${selectedRoundIdx === 0 ? 'disabled' : ''} class="touch-btn py-3.5 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm disabled:opacity-30">← Vorherige</button>
+            ${selectedRoundIdx < g.rounds.length - 1
+              ? `<button onclick="selectRound(${selectedRoundIdx + 1})" class="touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">Nächste Runde →</button>`
+              : `<button onclick="finishGamePrompt()" class="touch-btn py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">🏆 Auswerten</button>`}
+          </div>
+        ` : '';
+
+        content = `${roundSelector}${wizardBanner}<div class="space-y-3.5">${playerCards}</div>${wizardNavBtns}<button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/80 hover:text-red-400 text-xs font-semibold">Laufendes Spiel abbrechen</button>`;
       } else if (activeGameSubTab === 'rounds') {
-        const roundItems = g.rounds.map((r, rIdx) => {
-          const scoresLine = g.players.map(p => {
-            let rSum = 0;
-            tpl.categories.forEach(c => {
-              rSum += Number((r.scores[p.id] && r.scores[p.id][c.id]) || 0) * (Number(c.weight) || 1);
-            });
-            rSum = Math.round(rSum * 100) / 100;
-            return `
-              <div class="flex items-center justify-between text-sm py-1.5 border-t border-slate-800/70 first:border-t-0">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  ${renderAvatar(p, 'w-7 h-7', 'text-sm')}
-                  <span class="text-slate-200 font-medium truncate">${escapeHtml(p.name)}</span>
-                </div>
-                <span class="font-bold text-white shrink-0">${rSum} Pkt.</span>
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <div class="bg-card border border-slate-800 rounded-2xl p-4">
-              <div class="flex items-center justify-between mb-2">
+        content = `<div class="space-y-3">${g.rounds.map((r, rIdx) => `
+          <div class="bg-card border ${rIdx === selectedRoundIdx ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <div>
                 <span class="font-bold text-white">${escapeHtml(r.label)}</span>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="editRoundFromHistory(${rIdx})" class="touch-btn px-3 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-indigo-300">Bearbeiten</button>
-                  ${g.rounds.length > 1 ? `<button onclick="deleteRoundPrompt(${rIdx})" class="touch-btn px-2.5 h-9 rounded-lg bg-red-500/15 text-xs font-semibold text-red-400">🗑️</button>` : ''}
-                </div>
+                ${isWizard ? `<span class="ml-2 text-xs text-slate-400">(${r.cards || rIdx + 1} ${(r.cards || rIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>` : ''}
               </div>
-              <div>${scoresLine}</div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="editRoundFromHistory(${rIdx})" class="touch-btn px-3 h-9 rounded-lg bg-slate-800 text-xs font-semibold text-indigo-300">Öffnen</button>
+                ${!isWizard && g.rounds.length > 1 ? `<button onclick="deleteRoundPrompt(${rIdx})" class="touch-btn px-2.5 h-9 rounded-lg bg-red-500/15 text-xs font-semibold text-red-400">🗑️</button>` : ''}
+              </div>
             </div>
-          `;
-        }).join('');
-
-        content = `
-          <div class="space-y-3">
-            ${roundItems}
-            ${tpl.mode !== 'final' ? `
-              <button onclick="addRound()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-                + Neue Runde starten
-              </button>
-            ` : ''}
-          </div>
-        `;
-      } else if (activeGameSubTab === 'rank') {
+          </div>`).join('')}</div>`;
+      } else {
         const board = getLeaderboard(g);
-        const rows = board.map(p => {
-          const medal = p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : p.rank === 3 ? '🥉' : `${p.rank}.`;
-          const catDetails = tpl.categories.map(c => {
-            const cTotal = calcPlayerCategoryTotal(g, p.id, c.id);
-            return `<span class="text-[11px] bg-slate-900 px-2 py-0.5 rounded-md text-slate-300">${escapeHtml(c.name)}: <b>${cTotal}</b></span>`;
-          }).join('');
-
-          return `
-            <div class="bg-card border ${p.rank === 1 ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-8 text-center text-lg font-extrabold shrink-0">${medal}</div>
-                  ${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-500/20' : '')}
-                  <div class="font-bold text-white truncate">${escapeHtml(p.name)}</div>
-                </div>
-                <div class="text-2xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'} shrink-0">${p.total}</div>
-              </div>
-              ${tpl.categories.length > 1 ? `<div class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-slate-800/80">${catDetails}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        content = `
-          <div class="space-y-3">
-            ${rows}
-            <button onclick="finishGamePrompt()" class="w-full mt-2 touch-btn py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg">
-              🏆 Spiel beenden & Gewinner zeigen
-            </button>
-          </div>
-        `;
+        content = `<div class="space-y-3">${board.map(p => `
+          <div class="bg-card border ${p.rank === 1 ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-white truncate">${escapeHtml(p.name)}</span></div>
+            <span class="text-2xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}">${p.total}</span>
+          </div>`).join('')}</div>`;
       }
-
       return subNav + content;
     }
 
-    function setActiveSubTab(tab) {
-      activeGameSubTab = tab;
-      render();
-    }
-
+    function setActiveSubTab(tab) { activeGameSubTab = tab; render(); }
     function selectRound(idx) {
+      if (!state.activeGame) return;
+      if (idx < 0 || idx >= state.activeGame.rounds.length) return;
       selectedRoundIdx = idx;
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
-
-    function editRoundFromHistory(idx) {
-      selectedRoundIdx = idx;
-      activeGameSubTab = 'score';
-      render();
-    }
-
+    function editRoundFromHistory(idx) { selectedRoundIdx = idx; activeGameSubTab = 'score'; render(); }
     function addRound() {
-      const g = state.activeGame;
-      if (!g) return;
-      const nextNum = g.rounds.length + 1;
-      const scores = {};
-      g.players.forEach(p => {
-        scores[p.id] = {};
-        g.templateSnapshot.categories.forEach(c => { scores[p.id][c.id] = 0; });
-      });
-      g.rounds.push({
-        id: generateId('rnd'),
-        label: `Runde ${nextNum}`,
-        scores
-      });
-      selectedRoundIdx = g.rounds.length - 1;
-      activeGameSubTab = 'score';
-      saveState();
-      render();
-      showToast(`Runde ${nextNum} hinzugefügt`);
+      const g = state.activeGame; if (!g || g.templateSnapshot.mode === 'wizard') return;
+      const nextNum = g.rounds.length + 1; const scores = {};
+      g.players.forEach(p => { scores[p.id] = {}; g.templateSnapshot.categories.forEach(c => { scores[p.id][c.id] = 0; }); });
+      g.rounds.push({ id: generateId('rnd'), label: `Runde ${nextNum}`, scores });
+      selectedRoundIdx = g.rounds.length - 1; activeGameSubTab = 'score'; saveState(); render(); showToast(`Runde ${nextNum} hinzugefügt`);
     }
-
     function deleteRoundPrompt(idx) {
-      openConfirm('Runde löschen?', `Möchtest du "${state.activeGame.rounds[idx].label}" wirklich löschen?`, 'Löschen', () => {
-        state.activeGame.rounds.splice(idx, 1);
-        selectedRoundIdx = Math.max(0, state.activeGame.rounds.length - 1);
-        saveState();
-        render();
-        showToast('Runde gelöscht', 'bg-slate-700');
-      }, true);
+      openConfirm('Runde wirklich löschen?', `Möchtest du die Runde "${escapeHtml(state.activeGame.rounds[idx].label)}" wirklich löschen?`, 'Ja', () => {
+        state.activeGame.rounds.splice(idx, 1); selectedRoundIdx = Math.max(0, state.activeGame.rounds.length - 1); saveState(); render(); showToast('Runde gelöscht', 'bg-slate-700');
+      }, true, 'Nein');
     }
-
     function adjustScore(playerId, catId, delta) {
-      const g = state.activeGame;
-      if (!g) return;
-      const round = g.rounds[selectedRoundIdx];
-      if (!round.scores[playerId]) round.scores[playerId] = {};
+      const g = state.activeGame; if (!g) return;
+      const round = g.rounds[selectedRoundIdx]; if (!round.scores[playerId]) round.scores[playerId] = {};
       const cat = g.templateSnapshot.categories.find(c => c.id === catId);
-      const current = Number(round.scores[playerId][catId] || 0);
-      let next = current + delta;
+      let next = Number(round.scores[playerId][catId] || 0) + delta;
       if (cat && !cat.allowNegative && next < 0) next = 0;
-      round.scores[playerId][catId] = next;
-      saveState();
-      render();
+      round.scores[playerId][catId] = next; saveState(); render();
     }
-
     function setScoreDirect(playerId, catId, rawVal) {
-      const g = state.activeGame;
-      if (!g) return;
-      const round = g.rounds[selectedRoundIdx];
-      if (!round.scores[playerId]) round.scores[playerId] = {};
+      const g = state.activeGame; if (!g) return;
+      const round = g.rounds[selectedRoundIdx]; if (!round.scores[playerId]) round.scores[playerId] = {};
       const cat = g.templateSnapshot.categories.find(c => c.id === catId);
-      let val = Number(rawVal);
-      if (isNaN(val)) val = 0;
+      let val = Number(rawVal); if (isNaN(val)) val = 0;
       if (cat && !cat.allowNegative && val < 0) val = 0;
-      round.scores[playerId][catId] = val;
-      saveState();
-      render();
+      round.scores[playerId][catId] = val; saveState(); render();
     }
-
     function discardActiveGamePrompt() {
-      openConfirm('Spiel abbrechen?', 'Der aktuelle Spielstand wird nicht im Verlauf gespeichert.', 'Abbrechen', () => {
-        state.activeGame = null;
-        saveState();
-        render();
-        showToast('Spiel verworfen', 'bg-slate-700');
-      }, true);
+      openConfirm('Spiel wirklich abbrechen?', 'Möchtest du das laufende Spiel wirklich abbrechen? Der Spielstand geht verloren.', 'Ja', () => {
+        state.activeGame = null; saveState(); render(); showToast('Spiel verworfen', 'bg-slate-700');
+      }, true, 'Nein');
     }
 
-    let winnerGifTimer = null;
-    let winnerGifInterval = null;
-    let pendingWinnerModalFn = null;
-
+    let winnerGifTimer = null, winnerGifInterval = null, pendingWinnerModalFn = null;
     function skipWinnerGif() {
-      clearTimeout(winnerGifTimer);
-      clearInterval(winnerGifInterval);
-      winnerGifTimer = null;
-      winnerGifInterval = null;
+      clearTimeout(winnerGifTimer); clearInterval(winnerGifInterval);
       const overlay = document.getElementById('winnerGifOverlay');
-      if (overlay) {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }
-      if (typeof pendingWinnerModalFn === 'function') {
-        const fn = pendingWinnerModalFn;
-        pendingWinnerModalFn = null;
-        fn();
-      }
+      if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+      if (typeof pendingWinnerModalFn === 'function') { const fn = pendingWinnerModalFn; pendingWinnerModalFn = null; fn(); }
     }
-
     function showWinnerSummaryModal(g, board, winners, winnerLabel) {
       const winnerAvatarsHtml = winners.map(w => `
         <div class="relative inline-block">
-          ${renderAvatar(
-            w,
-            winners.length > 1 ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-60 h-60 sm:w-72 sm:h-72',
-            winners.length > 1 ? 'text-6xl' : 'text-8xl',
-            'winner-hero'
-          )}
+          ${renderAvatar(w, winners.length > 1 ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-60 h-60 sm:w-72 sm:h-72', winners.length > 1 ? 'text-6xl' : 'text-8xl', 'winner-hero')}
           <span class="absolute -bottom-1 right-2 ${winners.length > 1 ? 'text-4xl' : 'text-5xl'} drop-shadow-xl">👑</span>
-        </div>
-      `).join('');
-
-      const podium = board.slice(0, 3).map(p => {
-        const medal = p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉';
-        return `
-          <div class="flex items-center justify-between bg-slate-800/80 rounded-2xl px-4 py-3 ${p.rank === 1 ? 'border border-amber-500/60' : ''}">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-2xl shrink-0">${medal}</span>
-              ${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}
-              <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
-            </div>
-            <span class="text-xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'} shrink-0">${p.total} Pkt.</span>
-          </div>
-        `;
-      }).join('');
-
+        </div>`).join('');
+      const podium = board.slice(0, 3).map(p => `
+        <div class="flex items-center justify-between bg-slate-800/80 rounded-2xl px-4 py-3 ${p.rank === 1 ? 'border border-amber-500/60' : ''}">
+          <div class="flex items-center gap-3 min-w-0"><span>${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉'}</span>${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-white truncate">${escapeHtml(p.name)}</span></div>
+          <span class="text-xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}">${p.total} Pkt.</span>
+        </div>`).join('');
       openModal('🏆 Spiel beendet!', `
         <div class="text-center mb-5 flex flex-col items-center">
           <div class="flex items-center justify-center flex-wrap gap-4 mb-4 pt-1">${winnerAvatarsHtml}</div>
-          <div class="text-sm text-slate-400">${winners.length > 1 ? 'Unentschieden' : 'Gewinner'} bei <b>${escapeHtml(g.templateSnapshot.name)}</b></div>
           <div class="text-2xl font-extrabold text-amber-400 mt-1">${winnerLabel} (${winners[0].total} Pkt.)</div>
         </div>
         <div class="space-y-2 mb-6">${podium}</div>
-        <div class="grid grid-cols-1 gap-2.5">
-          <button onclick="saveAndCloseGame()" class="touch-btn py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
-            Im Verlauf speichern & beenden
-          </button>
-          <button onclick="closeModal()" class="touch-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm">
-            Weiter spielen
-          </button>
-        </div>
+        <button onclick="saveAndCloseGame()" class="w-full touch-btn py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">Im Verlauf speichern & beenden</button>
       `);
       startConfetti();
     }
-
     function finishGamePrompt() {
-      const g = state.activeGame;
-      if (!g) return;
-      const board = getLeaderboard(g);
-      const winners = board.filter(p => p.rank === 1);
+      const g = state.activeGame; if (!g) return;
+      const board = getLeaderboard(g); const winners = board.filter(p => p.rank === 1);
       const winnerLabel = winners.length > 1 ? winners.map(w => escapeHtml(w.name)).join(' & ') : escapeHtml(winners[0].name);
+      const winnerWithGif = winners.find(w => { const av = getAvatarObj(w.avatarId); return av && av.gif; });
 
-      // Prüfen, ob für den Gewinner (bei Gleichstand den ersten mit GIF) ein animiertes GIF hinterlegt ist
-      const winnerWithGif = winners.find(w => {
-        const av = getAvatarObj(w.avatarId);
-        return av && av.gif;
-      });
+      playVictoryFanfare();
 
       if (winnerWithGif) {
         const av = getAvatarObj(winnerWithGif.avatarId);
@@ -1080,663 +944,175 @@
         const img = document.getElementById('winnerGifImg');
         const nameEl = document.getElementById('winnerGifName');
         const countEl = document.getElementById('winnerGifCountdown');
-
+        updateMuteButtons();
         pendingWinnerModalFn = () => showWinnerSummaryModal(g, board, winners, winnerLabel);
-
-        // Falls das GIF nicht geladen werden kann, sofort zur normalen Siegerehrung springen
         img.onerror = () => skipWinnerGif();
         img.src = av.gif;
         nameEl.textContent = `🏆 ${winnerLabel} gewinnt!`;
-        let secs = 10;
-        countEl.textContent = `${secs}s`;
-
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
+        let secs = 10; countEl.textContent = `${secs}s`;
+        overlay.classList.remove('hidden'); overlay.classList.add('flex');
         startConfetti();
-
-        clearInterval(winnerGifInterval);
-        clearTimeout(winnerGifTimer);
-        winnerGifInterval = setInterval(() => {
-          secs -= 1;
-          if (secs >= 0) countEl.textContent = `${secs}s`;
-        }, 1000);
-
-        winnerGifTimer = setTimeout(() => {
-          skipWinnerGif();
-        }, 10000);
+        clearInterval(winnerGifInterval); clearTimeout(winnerGifTimer);
+        winnerGifInterval = setInterval(() => { secs -= 1; if (secs >= 0) countEl.textContent = `${secs}s`; }, 1000);
+        winnerGifTimer = setTimeout(() => skipWinnerGif(), 10000);
       } else {
         showWinnerSummaryModal(g, board, winners, winnerLabel);
       }
     }
-
     function saveAndCloseGame() {
-      const g = state.activeGame;
-      if (!g) return;
-      g.finishedAt = new Date().toISOString();
-      g.leaderboard = getLeaderboard(g);
-      state.history.unshift(g);
-      state.activeGame = null;
-      saveState();
-      closeModal();
-      navigate('history');
-      showToast('Im Verlauf gespeichert!');
+      const g = state.activeGame; if (!g) return;
+      g.finishedAt = new Date().toISOString(); g.leaderboard = getLeaderboard(g);
+      state.history.unshift(g); state.activeGame = null; saveState(); closeModal(); navigate('history'); showToast('Im Verlauf gespeichert!');
     }
 
-    // =========================================================================
-    // 7. VIEW: TEMPLATES (Spielesammlung)
-    // =========================================================================
     function renderTemplates() {
-      if (state.templates.length === 0) {
-        return `
-          <div class="text-center py-12 bg-card/50 border border-slate-800 rounded-3xl p-6">
-            <div class="text-4xl mb-3">📚</div>
-            <p class="text-slate-300 font-semibold mb-1">Noch keine Vorlagen</p>
-            <p class="text-slate-500 text-sm mb-4">Erstelle dein erstes Brettspiel mit eigenen Kategorien.</p>
-            <button onclick="openTemplateEditor(null)" class="touch-btn px-5 rounded-xl bg-indigo-600 text-white font-bold text-sm">+ Vorlage anlegen</button>
+      return `<div class="space-y-3">${state.templates.map(t => `
+        <div class="bg-card border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-white text-base truncate">${escapeHtml(t.name)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${getModeLabel(t.mode)}</div>
+              <div class="flex flex-wrap gap-1 mt-2">${t.categories.map(c => `<span class="text-[11px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded-md">${escapeHtml(getCategoryDisplay(c))}</span>`).join('')}</div>
+            </div>
           </div>
-        `;
-      }
-      return `
-        <div class="space-y-3">
-          ${state.templates.map(t => {
-            const modeLabel = t.mode === 'round' ? 'Rundenweise' : t.mode === 'final' ? 'Endwertung' : 'Einfach';
-            return `
-              <div class="bg-card border border-slate-800 rounded-2xl p-4">
-                <div class="flex items-start gap-3">
-                  <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
-                  <div class="flex-1 min-w-0">
-                    <div class="font-bold text-white text-base truncate">${escapeHtml(t.name)}</div>
-                    <div class="text-xs text-slate-400 mt-0.5">${modeLabel}${t.lowestWins ? ' · Niedrigste gewinnt' : ''}</div>
-                    <div class="flex flex-wrap gap-1 mt-2">
-                      ${t.categories.map(c => `<span class="text-[11px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded-md">${escapeHtml(getCategoryDisplay(c))}</span>`).join('')}
-                    </div>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-slate-800">
-                  <button onclick="openTemplateEditor('${t.id}')" class="touch-btn rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Bearbeiten</button>
-                  <button onclick="deleteTemplatePrompt('${t.id}')" class="touch-btn rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold">Löschen</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+          <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-slate-800">
+            <button onclick="openTemplateEditor('${t.id}')" class="touch-btn rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Bearbeiten</button>
+            <button onclick="deleteTemplatePrompt('${t.id}')" class="touch-btn rounded-xl bg-red-500/15 text-red-400 text-xs font-bold">Löschen</button>
+          </div>
+        </div>`).join('')}</div>`;
     }
 
     let editingTpl = null;
-
     function openTemplateEditor(id) {
-      if (id) {
-        const found = state.templates.find(t => t.id === id);
-        if (!found) return;
-        editingTpl = JSON.parse(JSON.stringify(found));
-      } else {
-        editingTpl = {
-          id: generateId('tpl'),
-          name: '',
-          icon: '🎲',
-          mode: 'round',
-          lowestWins: false,
-          categories: [
-            { id: generateId('cat'), name: 'Punkte', weight: 1, allowNegative: true }
-          ]
-        };
-      }
+      editingTpl = id ? JSON.parse(JSON.stringify(state.templates.find(t => t.id === id))) : { id: generateId('tpl'), name: '', icon: '🎲', mode: 'round', lowestWins: false, categories: [{ id: generateId('cat'), name: 'Punkte', weight: 1, allowNegative: true }] };
       renderTemplateEditorModal();
     }
-
     function renderTemplateEditorModal() {
-      const catHtml = editingTpl.categories.map((c, idx) => `
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-          <div class="flex items-center gap-2">
-            <input type="text" placeholder="Kategorie-Name" value="${escapeHtml(c.name)}"
-              oninput="editingTpl.categories[${idx}].name = this.value"
-              class="flex-1 h-11 px-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
-            ${editingTpl.categories.length > 1 ? `
-              <button onclick="removeTplCat(${idx})" class="touch-btn w-11 h-11 rounded-xl bg-red-500/20 text-red-400 text-sm">🗑️</button>
-            ` : ''}
-          </div>
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label class="flex items-center gap-1.5 text-slate-300">
-              Faktor:
-              <input type="number" step="0.5" value="${c.weight ?? 1}"
-                onchange="editingTpl.categories[${idx}].weight = parseFloat(this.value) || 1"
-                class="w-16 h-9 text-center rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold" />
-            </label>
-            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
-              <input type="checkbox" ${c.allowNegative ? 'checked' : ''}
-                onchange="editingTpl.categories[${idx}].allowNegative = this.checked"
-                class="w-4 h-4 rounded accent-indigo-500" />
-              Minus erlaubt
-            </label>
-          </div>
-        </div>
-      `).join('');
-
-      const emojiGrid = EMOJI_OPTIONS.map(em => `
-        <button type="button" onclick="editingTpl.icon='${em}'; renderTemplateEditorModal();"
-          class="h-10 rounded-xl text-xl flex items-center justify-center ${editingTpl.icon === em ? 'bg-indigo-600 ring-2 ring-indigo-400' : 'bg-slate-800'}">${em}</button>
-      `).join('');
-
-      openModal(state.templates.some(t => t.id === editingTpl.id) ? 'Vorlage bearbeiten' : 'Neue Vorlage', `
+      openModal('Vorlage bearbeiten', `
         <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Spielname</label>
-            <input type="text" placeholder="z.B. Carcassonne, Wizard..." value="${escapeHtml(editingTpl.name)}"
-              oninput="editingTpl.name = this.value"
-              class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-indigo-500" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Symbol</label>
-            <div class="grid grid-cols-8 gap-1.5">${emojiGrid}</div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Wertungsmodus</label>
-            <select onchange="editingTpl.mode = this.value" class="w-full h-12 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:border-indigo-500">
-              <option value="round" ${editingTpl.mode === 'round' ? 'selected' : ''}>Rundenweise (mehrere Runden)</option>
-              <option value="final" ${editingTpl.mode === 'final' ? 'selected' : ''}>Endwertung (einmalig nach Kategorien)</option>
-              <option value="simple" ${editingTpl.mode === 'simple' ? 'selected' : ''}>Einfach (nur Rundenpunkte)</option>
-            </select>
-          </div>
-
-          <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 cursor-pointer">
-            <span class="text-sm font-medium text-slate-200">Niedrigste Punktzahl gewinnt</span>
-            <input type="checkbox" ${editingTpl.lowestWins ? 'checked' : ''} onchange="editingTpl.lowestWins = this.checked" class="w-5 h-5 accent-indigo-500" />
-          </label>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-semibold text-slate-400 uppercase">Kategorien</label>
-              <button type="button" onclick="addTplCat()" class="text-xs font-bold text-indigo-400">+ Kategorie</button>
-            </div>
-            <div class="space-y-2.5">${catHtml}</div>
-          </div>
-
-          <button onclick="saveTemplateEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-            Vorlage speichern
-          </button>
-        </div>
-      `);
+          <input type="text" placeholder="Spielname" value="${escapeHtml(editingTpl.name)}" oninput="editingTpl.name = this.value" class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold" />
+          <button onclick="saveTemplateEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Vorlage speichern</button>
+        </div>`);
     }
-
-    function addTplCat() {
-      editingTpl.categories.push({ id: generateId('cat'), name: '', weight: 1, allowNegative: false });
-      renderTemplateEditorModal();
-    }
-
-    function removeTplCat(idx) {
-      editingTpl.categories.splice(idx, 1);
-      renderTemplateEditorModal();
-    }
-
     function saveTemplateEditor() {
-      const name = editingTpl.name.trim();
-      if (!name) {
-        showToast('Bitte einen Spielnamen eingeben', 'bg-amber-600');
-        return;
-      }
-      editingTpl.name = name;
-      editingTpl.categories = editingTpl.categories
-        .map(c => ({ ...c, name: c.name.trim() || 'Punkte' }));
-
-      const existingIdx = state.templates.findIndex(t => t.id === editingTpl.id);
-      if (existingIdx >= 0) state.templates[existingIdx] = editingTpl;
-      else state.templates.unshift(editingTpl);
-
-      saveState();
-      closeModal();
-      render();
-      showToast('Vorlage gespeichert!');
+      const name = editingTpl.name.trim(); if (!name) return; editingTpl.name = name;
+      const idx = state.templates.findIndex(t => t.id === editingTpl.id);
+      if (idx >= 0) state.templates[idx] = editingTpl; else state.templates.unshift(editingTpl);
+      saveState(); closeModal(); render(); showToast('Vorlage gespeichert!');
     }
-
     function deleteTemplatePrompt(id) {
-      const tpl = state.templates.find(t => t.id === id);
-      if (!tpl) return;
-      openConfirm('Vorlage löschen?', `Möchtest du "${tpl.name}" dauerhaft löschen?`, 'Löschen', () => {
-        state.templates = state.templates.filter(t => t.id !== id);
-        if (newGameTemplateId === id) newGameTemplateId = state.templates[0]?.id || null;
-        saveState();
-        render();
-        showToast('Vorlage gelöscht', 'bg-slate-700');
-      }, true);
-    }
-
-    // =========================================================================
-    // 8. VIEW: PLAYERS (Spieler-Verwaltung)
-    // =========================================================================
-    function renderAvatarLinkerCard() {
-      const linkedCount = CHARACTER_AVATARS.filter(a => state.avatarImages && state.avatarImages[a.id]).length;
-      const grid = CHARACTER_AVATARS.map(av => {
-        const isLinked = Boolean(state.avatarImages && state.avatarImages[av.id]);
-        return `
-          <label class="cursor-pointer group flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all ${
-            isLinked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
-          }">
-            <div class="relative">
-              ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-12 h-12', 'text-2xl', isLinked ? 'ring-2 ring-emerald-400' : '')}
-              ${isLinked ? '<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center font-bold">✓</span>' : ''}
-            </div>
-            <span class="text-[11px] font-semibold text-slate-300 truncate max-w-full">${escapeHtml(av.name)}</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handleSingleAvatarUpload(event, '${av.id}')" />
-          </label>
-        `;
-      }).join('');
-
-      return `
-        <div class="bg-card border border-slate-800 rounded-3xl p-4">
-          <div class="flex items-start justify-between gap-2 mb-2">
-            <div>
-              <h3 class="font-bold text-white text-sm">Charakter-Bilder verknüpfen (Optional)</h3>
-              <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">
-                Auf GitHub Pages werden die Bilder unter <code>assets/avatars/</code> automatisch geladen. Alternativ kannst du sie hier lokal hinterlegen (${linkedCount}/${CHARACTER_AVATARS.length} verknüpft).
-              </p>
-            </div>
-          </div>
-          <label class="w-full touch-btn my-2.5 py-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-            📁 Alle ${CHARACTER_AVATARS.length} Charakter-Bilder auf einmal wählen
-            <input type="file" multiple accept="image/*" class="hidden" onchange="handleBulkAvatarUpload(event)" />
-          </label>
-          <div class="grid grid-cols-3 gap-2 mt-2">${grid}</div>
-          ${linkedCount > 0 ? `
-            <button onclick="clearLinkedAvatarsPrompt()" class="w-full mt-3 touch-btn py-2 rounded-xl text-red-400/80 hover:text-red-400 text-xs font-semibold">
-              Verknüpfte Bilder entfernen
-            </button>
-          ` : ''}
-        </div>
-      `;
+      const tpl = state.templates.find(t => t.id === id); if (!tpl) return;
+      openConfirm('Spiel wirklich löschen?', `Möchtest du dieses Spiel ("${escapeHtml(tpl.name)}") wirklich löschen?`, 'Ja', () => {
+        state.templates = state.templates.filter(t => t.id !== id); saveState(); render(); showToast('Vorlage gelöscht', 'bg-slate-700');
+      }, true, 'Nein');
     }
 
     function renderPlayers() {
-      const listHtml = state.players.length === 0 ? `
-        <div class="text-center py-10 bg-card/50 border border-slate-800 rounded-3xl p-6">
-          <div class="text-4xl mb-3">👥</div>
-          <p class="text-slate-300 font-semibold mb-4">Noch keine Spieler angelegt.</p>
-          <button onclick="openPlayerEditor(null)" class="touch-btn px-5 rounded-xl bg-indigo-600 text-white font-bold text-sm">+ Ersten Spieler anlegen</button>
-        </div>
-      ` : `
-        <div class="space-y-2.5">
-          ${state.players.map(p => {
-            const av = getAvatarObj(p.avatarId);
-            return `
-              <div class="bg-card border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  ${renderAvatar(p, 'w-12 h-12', 'text-2xl', 'shadow ring-2 ring-slate-700/70')}
-                  <div class="min-w-0">
-                    <div class="font-bold text-white text-base truncate">${escapeHtml(p.name)}</div>
-                    <div class="text-[11px] text-slate-400 truncate">${av ? escapeHtml(av.name) : 'Kein Charakterbild'}</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="openPlayerEditor('${p.id}')" class="touch-btn px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Ändern</button>
-                  <button onclick="deletePlayerPrompt('${p.id}')" class="touch-btn w-11 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-sm">🗑️</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-
-      return `<div class="space-y-5">${listHtml}${renderAvatarLinkerCard()}</div>`;
+      return `<div class="space-y-2.5">${state.players.map(p => {
+        const av = getAvatarObj(p.avatarId);
+        return `
+          <div class="bg-card border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-12 h-12', 'text-2xl', 'shadow ring-2 ring-slate-700/70')}<div class="min-w-0"><div class="font-bold text-white text-base truncate">${escapeHtml(p.name)}</div><div class="text-[11px] text-slate-400 truncate">${av ? escapeHtml(av.name) : ''}</div></div></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openPlayerEditor('${p.id}')" class="touch-btn px-3 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Ändern</button>
+              <button onclick="deletePlayerPrompt('${p.id}')" class="touch-btn w-11 rounded-xl bg-red-500/15 text-red-400 text-sm">🗑️</button>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
     }
 
     function openQuickAvatarPicker(playerId) {
-      const p = state.players.find(x => x.id === playerId);
-      if (!p) return;
-      const grid = CHARACTER_AVATARS.map(av => {
-        const active = p.avatarId === av.id;
-        return `
-          <button type="button" onclick="setPlayerAvatarQuick('${p.id}', '${av.id}')"
-            class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border-2 transition-all active:scale-95 ${
-              active
-                ? 'bg-indigo-600/25 border-indigo-400 ring-2 ring-indigo-400/50'
-                : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-            }">
-            ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
-            <span class="text-xs font-semibold ${active ? 'text-white' : 'text-slate-300'}">${escapeHtml(av.name)}</span>
-          </button>
-        `;
-      }).join('');
-      openModal(`Charakter für ${p.name}`, `<div class="grid grid-cols-3 gap-2.5">${grid}</div>`);
+      const p = state.players.find(x => x.id === playerId); if (!p) return;
+      openModal(`Charakter für ${p.name}`, `<div class="grid grid-cols-3 gap-2.5">${CHARACTER_AVATARS.map(av => `
+        <button type="button" onclick="setPlayerAvatarQuick('${p.id}', '${av.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border-2 ${p.avatarId === av.id ? 'bg-indigo-600/25 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+          ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
+          <span class="text-xs font-semibold text-white">${escapeHtml(av.name)}</span>
+        </button>`).join('')}</div>`);
     }
-
     function setPlayerAvatarQuick(playerId, avatarId) {
-      const p = state.players.find(x => x.id === playerId);
-      if (!p) return;
-      p.avatarId = avatarId;
-      saveState();
-      closeModal();
-      render();
-      const av = getAvatarObj(avatarId);
-      showToast(`${p.name} spielt als ${av ? av.name : 'Charakter'}`);
-    }
-
-    function resizeImageToDataUrl(file, maxSize = 200) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = e => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
-            const w = Math.max(1, Math.round(img.width * scale));
-            const h = Math.max(1, Math.round(img.height * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleSingleAvatarUpload(event, avatarId) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        const dataUrl = await resizeImageToDataUrl(file, 200);
-        if (!state.avatarImages) state.avatarImages = {};
-        state.avatarImages[avatarId] = dataUrl;
-        saveState();
-        render();
-        const av = getAvatarObj(avatarId);
-        showToast(`${av ? av.name : 'Bild'} gespeichert!`);
-      } catch (e) {
-        showToast('Bild konnte nicht geladen werden', 'bg-red-600');
-      }
-      event.target.value = '';
-    }
-
-    async function handleBulkAvatarUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      if (!state.avatarImages) state.avatarImages = {};
-      let assigned = 0;
-      try {
-        const unmatchedFiles = [];
-        for (const file of files) {
-          const baseName = file.name.toLowerCase();
-          const matchedAv = CHARACTER_AVATARS.find(a => a.file.toLowerCase().endsWith('/' + baseName) || a.file.toLowerCase() === baseName);
-          if (matchedAv) {
-            state.avatarImages[matchedAv.id] = await resizeImageToDataUrl(file, 200);
-            assigned++;
-          } else {
-            unmatchedFiles.push(file);
-          }
-        }
-        if (unmatchedFiles.length > 0) {
-          let nextIdx = 0;
-          for (const file of unmatchedFiles) {
-            if (nextIdx >= CHARACTER_AVATARS.length) break;
-            const targetAv = CHARACTER_AVATARS[nextIdx++];
-            state.avatarImages[targetAv.id] = await resizeImageToDataUrl(file, 200);
-            assigned++;
-          }
-        }
-        saveState();
-        render();
-        showToast(`${assigned} Charakter-Bild(er) gespeichert!`);
-      } catch (e) {
-        showToast('Fehler beim Verarbeiten der Bilder', 'bg-red-600');
-      }
-      event.target.value = '';
-    }
-
-    function clearLinkedAvatarsPrompt() {
-      openConfirm('Verknüpfte Bilder entfernen?', 'Die gespeicherten Profilbild-Dateien werden gelöscht. Es werden wieder die Standard-Dateien oder Emojis genutzt.', 'Entfernen', () => {
-        state.avatarImages = {};
-        saveState();
-        render();
-        showToast('Bilder entfernt', 'bg-slate-700');
-      }, true);
+      const p = state.players.find(x => x.id === playerId); if (!p) return;
+      p.avatarId = avatarId; saveState(); closeModal(); render(); showToast(`${p.name} geändert`);
     }
 
     let editingPlayer = null;
     function openPlayerEditor(id) {
-      if (id) {
-        const found = state.players.find(p => p.id === id);
-        if (!found) return;
-        editingPlayer = { ...found };
-      } else {
-        editingPlayer = {
-          id: generateId('p'),
-          name: '',
-          color: PLAYER_COLORS[state.players.length % PLAYER_COLORS.length],
-          avatarId: CHARACTER_AVATARS[state.players.length % CHARACTER_AVATARS.length].id
-        };
-      }
+      editingPlayer = id ? { ...state.players.find(p => p.id === id) } : { id: generateId('p'), name: '', color: PLAYER_COLORS[0], avatarId: CHARACTER_AVATARS[0].id };
       renderPlayerEditorModal();
     }
-
     function renderPlayerEditorModal() {
-      const avatarGrid = CHARACTER_AVATARS.map(av => {
-        const active = editingPlayer.avatarId === av.id;
-        return `
-          <button type="button" onclick="editingPlayer.avatarId='${av.id}'; renderPlayerEditorModal();"
-            class="flex flex-col items-center gap-1 p-2 rounded-2xl border-2 transition-all active:scale-95 ${
-              active
-                ? 'bg-indigo-600/25 border-indigo-400 ring-2 ring-indigo-400/50'
-                : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-            }">
-            ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
-            <span class="text-[11px] font-semibold ${active ? 'text-white' : 'text-slate-300'}">${escapeHtml(av.name)}</span>
-          </button>
-        `;
-      }).join('');
-
-      const colorBtns = PLAYER_COLORS.map(c => `
-        <button type="button" onclick="editingPlayer.color='${c}'; renderPlayerEditorModal();"
-          class="h-9 rounded-full flex items-center justify-center transition-transform ${editingPlayer.color === c ? 'ring-2 ring-white scale-110' : ''}" style="background:${c}">
-          ${editingPlayer.color === c ? '<span class="text-white font-bold text-sm">✓</span>' : ''}
-        </button>
-      `).join('');
-
-      openModal(state.players.some(p => p.id === editingPlayer.id) ? 'Spieler bearbeiten' : 'Neuer Spieler', `
+      openModal('Spieler bearbeiten', `
         <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Name</label>
-            <input type="text" placeholder="z.B. Sarah" value="${escapeHtml(editingPlayer.name)}"
-              oninput="editingPlayer.name = this.value"
-              class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Charakter-Profilbild</label>
-            <div class="grid grid-cols-3 gap-2">${avatarGrid}</div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Farbe (Fallback)</label>
-            <div class="grid grid-cols-5 gap-2.5">${colorBtns}</div>
-          </div>
-          <button onclick="savePlayerEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-            Speichern
-          </button>
-        </div>
-      `);
+          <input type="text" placeholder="Name" value="${escapeHtml(editingPlayer.name)}" oninput="editingPlayer.name = this.value" class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold" />
+          <div class="grid grid-cols-3 gap-2">${CHARACTER_AVATARS.map(av => `
+            <button type="button" onclick="editingPlayer.avatarId='${av.id}'; renderPlayerEditorModal();" class="flex flex-col items-center gap-1 p-2 rounded-2xl border-2 ${editingPlayer.avatarId === av.id ? 'bg-indigo-600/25 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+              ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
+              <span class="text-[11px] font-semibold text-white">${escapeHtml(av.name)}</span>
+            </button>`).join('')}</div>
+          <button onclick="savePlayerEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Speichern</button>
+        </div>`);
     }
-
     function savePlayerEditor() {
-      const name = editingPlayer.name.trim();
-      if (!name) {
-        showToast('Bitte einen Namen eingeben', 'bg-amber-600');
-        return;
-      }
-      editingPlayer.name = name;
+      const name = editingPlayer.name.trim(); if (!name) return; editingPlayer.name = name;
       const idx = state.players.findIndex(p => p.id === editingPlayer.id);
-      if (idx >= 0) state.players[idx] = editingPlayer;
-      else state.players.push(editingPlayer);
-      saveState();
-      closeModal();
-      render();
-      showToast('Spieler gespeichert!');
+      if (idx >= 0) state.players[idx] = editingPlayer; else state.players.push(editingPlayer);
+      saveState(); closeModal(); render(); showToast('Spieler gespeichert!');
     }
-
     function deletePlayerPrompt(id) {
-      const p = state.players.find(x => x.id === id);
-      if (!p) return;
-      openConfirm('Spieler löschen?', `Möchtest du "${p.name}" aus deiner Liste entfernen?`, 'Löschen', () => {
-        state.players = state.players.filter(x => x.id !== id);
-        selectedPlayerIdsForNewGame = selectedPlayerIdsForNewGame.filter(x => x !== id);
-        saveState();
-        render();
-        showToast('Spieler entfernt', 'bg-slate-700');
-      }, true);
+      const p = state.players.find(x => x.id === id); if (!p) return;
+      openConfirm('Spieler wirklich löschen?', `Möchtest du diesen Spieler ("${escapeHtml(p.name)}") wirklich löschen?`, 'Ja', () => {
+        state.players = state.players.filter(x => x.id !== id); saveState(); render(); showToast('Spieler entfernt', 'bg-slate-700');
+      }, true, 'Nein');
     }
 
-    // =========================================================================
-    // 9. VIEW: HISTORY (Verlauf)
-    // =========================================================================
     function renderHistory() {
-      if (state.history.length === 0) {
-        return `
-          <div class="text-center py-12 bg-card/50 border border-slate-800 rounded-3xl p-6">
-            <div class="text-4xl mb-3">🏆</div>
-            <p class="text-slate-300 font-semibold mb-1">Noch keine abgeschlossenen Spiele</p>
-            <p class="text-slate-500 text-sm">Beende eine Partie, um sie hier zu sehen.</p>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="space-y-3">
-          ${state.history.map((g, idx) => {
-            const d = new Date(g.finishedAt || g.startedAt);
-            const dateStr = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            const timeStr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-            const board = g.leaderboard || getLeaderboard(g);
-            return `
-              <div class="bg-card border border-slate-800 rounded-2xl p-4">
-                <div class="flex items-start justify-between gap-2 mb-3">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="text-2xl">${g.templateSnapshot.icon}</span>
-                    <div class="min-w-0">
-                      <div class="font-bold text-white truncate">${escapeHtml(g.templateSnapshot.name)}</div>
-                      <div class="text-[11px] text-slate-400">${dateStr} · ${timeStr} Uhr · ${g.rounds.length} ${g.rounds.length === 1 ? 'Runde' : 'Runden'}</div>
-                    </div>
-                  </div>
-                  <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-500/15 text-red-400 text-xs shrink-0">🗑️</button>
-                </div>
-                <div class="space-y-1.5">
-                  ${board.map(p => {
-                    const medal = p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : p.rank === 3 ? '🥉' : `${p.rank}.`;
-                    return `
-                      <div class="flex items-center justify-between text-sm bg-slate-900/70 rounded-xl px-3 py-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="w-5 text-center shrink-0">${medal}</span>
-                          ${renderAvatar(p, 'w-7 h-7', 'text-sm')}
-                          <span class="font-medium text-slate-200 truncate">${escapeHtml(p.name)}</span>
-                        </div>
-                        <span class="font-bold ${p.rank === 1 ? 'text-amber-400' : 'text-slate-300'} shrink-0">${p.total} Pkt.</span>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+      return `<div class="space-y-3">${state.history.map((g, idx) => `
+        <div class="bg-card border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+          <div><div class="font-bold text-white">${escapeHtml(g.templateSnapshot.name)}</div><div class="text-xs text-slate-400">${g.rounds.length} Runden</div></div>
+          <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-500/15 text-red-400 text-xs">🗑️</button>
+        </div>`).join('')}</div>`;
     }
-
     function deleteHistoryPrompt(idx) {
-      openConfirm('Eintrag löschen?', 'Dieser Spieleabend wird aus dem Verlauf entfernt.', 'Löschen', () => {
-        state.history.splice(idx, 1);
-        saveState();
-        render();
-        showToast('Eintrag gelöscht', 'bg-slate-700');
-      }, true);
+      openConfirm('Eintrag wirklich löschen?', 'Möchtest du diesen Spieleabend wirklich aus dem Verlauf löschen?', 'Ja', () => {
+        state.history.splice(idx, 1); saveState(); render(); showToast('Eintrag gelöscht', 'bg-slate-700');
+      }, true, 'Nein');
     }
 
-    // =========================================================================
-    // 10. VIEW: SETTINGS (Backup Export / Import)
-    // =========================================================================
     function renderSettings() {
       return `
         <div class="space-y-4">
-          ${renderAvatarLinkerCard()}
-
-          <div class="bg-card border border-slate-800 rounded-3xl p-5">
-            <h2 class="font-bold text-white text-base mb-1">Datensicherung (JSON)</h2>
-            <p class="text-slate-400 text-xs leading-relaxed mb-4">
-              Alle Vorlagen, Spieler und Ergebnisse werden dauerhaft lokal auf diesem Gerät gespeichert. Hier kannst du ein Backup herunterladen oder wiederherstellen.
-            </p>
-            <div class="space-y-2.5">
-              <button onclick="exportData()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
-                ⬇️ Backup exportieren
+          <div class="bg-card border border-slate-800 rounded-3xl p-5 space-y-3">
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Sound & Siegerehrung</h2>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm text-slate-300">Fanfare bei Spielende</span>
+              <button onclick="toggleSoundEnabled()" class="touch-btn px-4 rounded-xl text-xs font-bold ${state.soundEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">
+                ${state.soundEnabled ? '🔊 An' : '🔇 Aus'}
               </button>
-              <label class="w-full touch-btn py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center cursor-pointer">
-                ⬆️ Backup importieren
-                <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
-              </label>
             </div>
-          </div>
-
-          <div class="bg-card border border-slate-800 rounded-3xl p-5">
-            <h2 class="font-bold text-red-400 text-base mb-1">Zurücksetzen</h2>
-            <p class="text-slate-400 text-xs leading-relaxed mb-4">
-              Setzt alle Daten auf die Standardvorlagen (Qwirkle, Catan, Flügelschlag) und die Standardspieler zurück.
-            </p>
-            <button onclick="resetAllPrompt()" class="w-full touch-btn py-3.5 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-sm">
-              Alle Daten zurücksetzen
+            <button onclick="playVictoryFanfare(true)" class="w-full touch-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold text-sm">
+              🎵 Fanfare testen
             </button>
           </div>
-        </div>
-      `;
+          <div class="bg-card border border-slate-800 rounded-3xl p-5 space-y-2.5">
+            <button onclick="exportData()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">⬇️ Backup exportieren</button>
+            <button onclick="resetAllPrompt()" class="w-full touch-btn py-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold text-sm">Alle Daten zurücksetzen</button>
+          </div>
+        </div>`;
     }
-
     function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `brettspiel-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `brettspiel-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('Backup heruntergeladen!');
     }
-
-    function importData(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.templates) || !Array.isArray(parsed.players)) {
-            throw new Error('Ungültiges Format');
-          }
-          state = parsed;
-          if (!state.history) state.history = [];
-          if (!state.avatarImages) state.avatarImages = {};
-          saveState();
-          render();
-          showToast('Backup wiederhergestellt!');
-        } catch (err) {
-          showToast('Ungültige Backup-Datei', 'bg-red-600');
-        }
-      };
-      reader.readAsText(file);
-    }
-
     function resetAllPrompt() {
-      openConfirm('Alles zurücksetzen?', 'Alle eigenen Vorlagen, Spieler und der gesamte Verlauf werden auf den Standard zurückgesetzt.', 'Zurücksetzen', () => {
-        state = getDefaultState();
-        selectedPlayerIdsForNewGame = [];
-        newGameTemplateId = state.templates[0]?.id || null;
-        saveState();
-        render();
-        showToast('Zurückgesetzt', 'bg-slate-700');
-      }, true);
+      openConfirm('Wirklich alles zurücksetzen?', 'Möchtest du wirklich alle Vorlagen, Spieler und den gesamten Verlauf zurücksetzen?', 'Ja', () => {
+        state = getDefaultState(); selectedPlayerIdsForNewGame = []; newGameTemplateId = state.templates[0]?.id || null;
+        saveState(); render(); showToast('Zurückgesetzt', 'bg-slate-700');
+      }, true, 'Nein');
     }
 
-    // Initialize App
     navigate('play');
   </script>
 </body>
