@@ -30,23 +30,29 @@
     body {
       font-family: 'Inter', sans-serif;
       background-color: #14110f;
+      color: #f5f5f4;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    #bgLayer {
+      position: fixed;
+      inset: -40px 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #14110f;
       background-image:
         linear-gradient(to bottom, rgba(16, 13, 11, 0.72), rgba(16, 13, 11, 0.84)),
         url('assets/bg-table.jpg');
       background-size: cover;
       background-position: center;
-      background-attachment: fixed;
       background-repeat: no-repeat;
-      color: #f5f5f4;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+      transform: translateZ(0);
     }
     @media (max-width: 768px) {
-      body {
+      #bgLayer {
         background-image:
           linear-gradient(to bottom, rgba(16, 13, 11, 0.72), rgba(16, 13, 11, 0.84)),
           url('assets/bg-table-mobile.jpg');
-        background-attachment: scroll;
       }
     }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -77,6 +83,7 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="bgLayer" aria-hidden="true"></div>
 
   <header class="sticky top-0 z-30 bg-stone-950/80 backdrop-blur-md border-b border-stone-700/70 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
