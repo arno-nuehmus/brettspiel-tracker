@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1c1917" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/avatars/ap_fox.jpg" />
   <title>Brettspiel-Tracker</title>
@@ -18,9 +18,9 @@
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            surface: '#0f172a',
-            card: '#1e293b',
-            cardHover: '#283548',
+            surface: '#1c1917',
+            card: 'rgba(28, 25, 23, 0.82)',
+            cardHover: 'rgba(41, 37, 36, 0.88)',
           }
         }
       }
@@ -29,17 +29,42 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0b1120;
-      color: #f8fafc;
+      background-color: #14110f;
+      background-image:
+        linear-gradient(to bottom, rgba(16, 13, 11, 0.72), rgba(16, 13, 11, 0.84)),
+        url('assets/bg-table.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: #f5f5f4;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
     }
+    @media (max-width: 768px) {
+      body {
+        background-image:
+          linear-gradient(to bottom, rgba(16, 13, 11, 0.72), rgba(16, 13, 11, 0.84)),
+          url('assets/bg-table-mobile.jpg');
+        background-attachment: scroll;
+      }
+    }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.65); border-radius: 9999px; }
     .touch-btn { min-height: 44px; min-width: 44px; }
     .safe-bottom { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
     .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .glass-panel {
+      background-color: rgba(28, 25, 23, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .glass-sub {
+      background-color: rgba(20, 17, 15, 0.80);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -53,15 +78,15 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+  <header class="sticky top-0 z-30 bg-stone-950/80 backdrop-blur-md border-b border-stone-700/70 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-700 to-stone-600 flex items-center justify-center text-lg shadow-lg shadow-black/40 shrink-0 border border-amber-500/30">
           🎲
         </div>
         <div class="min-w-0">
-          <h1 id="headerTitle" class="text-base font-bold tracking-tight text-white truncate">Brettspiel-Tracker</h1>
-          <p id="headerSubtitle" class="text-[11px] text-slate-400 truncate">Deine universelle Spiele-App</p>
+          <h1 id="headerTitle" class="text-base font-bold tracking-tight text-stone-100 truncate">Brettspiel-Tracker</h1>
+          <p id="headerSubtitle" class="text-[11px] text-stone-400 truncate">Deine universelle Spiele-App</p>
         </div>
       </div>
       <div id="headerActions" class="flex items-center gap-2 shrink-0"></div>
@@ -70,25 +95,25 @@
 
   <main id="appMain" class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 safe-bottom"></main>
 
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 nav-safe">
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-stone-950/85 backdrop-blur-md border-t border-stone-700/80 nav-safe">
     <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
-      <button onclick="navigate('play')" data-nav="play" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+      <button onclick="navigate('play')" data-nav="play" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-stone-400 transition-colors">
         <span class="text-xl leading-none">🎮</span>
         <span class="text-[10px] font-medium">Spielen</span>
       </button>
-      <button onclick="navigate('templates')" data-nav="templates" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+      <button onclick="navigate('templates')" data-nav="templates" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-stone-400 transition-colors">
         <span class="text-xl leading-none">📚</span>
         <span class="text-[10px] font-medium">Spiele</span>
       </button>
-      <button onclick="navigate('players')" data-nav="players" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+      <button onclick="navigate('players')" data-nav="players" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-stone-400 transition-colors">
         <span class="text-xl leading-none">👥</span>
         <span class="text-[10px] font-medium">Spieler</span>
       </button>
-      <button onclick="navigate('history')" data-nav="history" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+      <button onclick="navigate('history')" data-nav="history" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-stone-400 transition-colors">
         <span class="text-xl leading-none">🏆</span>
         <span class="text-[10px] font-medium">Verlauf</span>
       </button>
-      <button onclick="navigate('settings')" data-nav="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+      <button onclick="navigate('settings')" data-nav="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-stone-400 transition-colors">
         <span class="text-xl leading-none">⚙️</span>
         <span class="text-[10px] font-medium">Daten</span>
       </button>
@@ -96,25 +121,25 @@
   </nav>
 
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-    <div id="toastInner" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl shadow-black/40 flex items-center gap-2 whitespace-nowrap">
+    <div id="toastInner" class="bg-emerald-700/95 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl shadow-black/50 flex items-center gap-2 whitespace-nowrap">
     </div>
   </div>
 
   <canvas id="confettiCanvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
 
-  <div id="winnerGifOverlay" class="fixed inset-0 z-[65] hidden flex-col items-center justify-center bg-slate-950/95 backdrop-blur-sm">
+  <div id="winnerGifOverlay" class="fixed inset-0 z-[65] hidden flex-col items-center justify-center bg-stone-950/95 backdrop-blur-sm">
     <div id="winnerGifContainer" class="w-full h-full flex items-center justify-center p-0 relative">
       <img id="winnerGifImg" src="" alt="Gewinner-Animation" class="w-full h-full object-contain sm:max-w-lg sm:max-h-[90vh] sm:rounded-3xl" />
       <div class="absolute top-6 inset-x-4 text-center pointer-events-none">
-        <div id="winnerGifName" class="inline-block bg-black/55 backdrop-blur-md text-amber-300 font-extrabold text-xl px-5 py-2 rounded-full border border-amber-400/40 shadow-lg"></div>
+        <div id="winnerGifName" class="inline-block bg-black/65 backdrop-blur-md text-amber-300 font-extrabold text-xl px-5 py-2 rounded-full border border-amber-400/40 shadow-lg"></div>
       </div>
       <div class="absolute bottom-8 left-5">
-        <button id="overlayMuteBtn" onclick="toggleSoundEnabled()" class="touch-btn bg-black/55 hover:bg-black/70 backdrop-blur-md text-white text-sm font-bold px-3.5 py-2 rounded-full border border-white/25 active:scale-95 transition-all" title="Sound ein/aus">
+        <button id="overlayMuteBtn" onclick="toggleSoundEnabled()" class="touch-btn bg-black/60 hover:bg-black/75 backdrop-blur-md text-white text-sm font-bold px-3.5 py-2 rounded-full border border-white/25 active:scale-95 transition-all" title="Sound ein/aus">
           🔊
         </button>
       </div>
       <div class="absolute bottom-8 right-5 flex items-center gap-2">
-        <span id="winnerGifCountdown" class="bg-black/55 backdrop-blur-md text-white/90 text-xs font-bold px-3 py-2 rounded-full">10s</span>
+        <span id="winnerGifCountdown" class="bg-black/60 backdrop-blur-md text-white/90 text-xs font-bold px-3 py-2 rounded-full">10s</span>
         <button onclick="skipWinnerGif()" class="touch-btn bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold px-4 py-2 rounded-full border border-white/25 active:scale-95 transition-all">
           Überspringen →
         </button>
@@ -123,10 +148,10 @@
   </div>
 
   <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div id="modalBox" class="relative w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
-      <div class="relative z-10 flex items-center justify-between px-5 py-4 border-b border-slate-800">
-        <h2 id="modalTitle" class="text-lg font-bold text-white"></h2>
-        <button onclick="closeModal()" class="touch-btn rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-lg">✕</button>
+    <div id="modalBox" class="relative w-full max-w-lg glass-panel border border-stone-700/80 rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+      <div class="relative z-10 flex items-center justify-between px-5 py-4 border-b border-stone-800/90">
+        <h2 id="modalTitle" class="text-lg font-bold text-stone-100"></h2>
+        <button onclick="closeModal()" class="touch-btn rounded-xl bg-stone-800/90 hover:bg-stone-700 text-stone-300 flex items-center justify-center text-lg">✕</button>
       </div>
       <div id="modalBody" class="relative z-10 p-5 overflow-y-auto flex-1"></div>
     </div>
@@ -137,8 +162,8 @@
 
     const EMOJI_OPTIONS = ['🎲', '🏝️', '🐦', '🏰', '⚔️', '🚂', '🌿', '🧙', '🧩', '🃏', '💎', '🚀', '🐑', '⚓', '🎯', '🏆'];
     const PLAYER_COLORS = [
-      '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4',
-      '#ef4444', '#8b5cf6', '#84cc16', '#f97316', '#14b8a6'
+      '#a16207', '#10b981', '#d97706', '#be185d', '#78716c',
+      '#b91c1c', '#6d28d9', '#65a30d', '#c2410c', '#57534e'
     ];
 
     const CHARACTER_AVATARS = [
@@ -171,7 +196,7 @@
     function renderAvatar(player, sizeClass = 'w-9 h-9', textSizeClass = 'text-base', ringClass = '') {
       const av = getAvatarObj(player?.avatarId);
       if (!av) {
-        const bg = player?.color || '#6366f1';
+        const bg = player?.color || '#78716c';
         const initial = escapeHtml((player?.name || '?').charAt(0).toUpperCase());
         return `<span class="${sizeClass} rounded-full flex items-center justify-center font-bold text-white shrink-0 ${ringClass}" style="background:${bg}">${initial}</span>`;
       }
@@ -188,7 +213,6 @@
       return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
-    // Wizard-Standardvorlage (60 Karten / Spielerzahl: 3->20, 4->15, 5->12, 6->10 Runden)
     function getWizardTemplate() {
       return {
         id: 'tpl_wizard',
@@ -253,10 +277,10 @@
           }
         ],
         players: [
-          { id: 'p_rainer', name: 'Rainer', color: '#6366f1', avatarId: 'baer' },
-          { id: 'p_rosali', name: 'Rosali', color: '#f59e0b', avatarId: 'eule' },
+          { id: 'p_rainer', name: 'Rainer', color: '#78716c', avatarId: 'baer' },
+          { id: 'p_rosali', name: 'Rosali', color: '#d97706', avatarId: 'eule' },
           { id: 'p_patrick', name: 'Patrick', color: '#10b981', avatarId: 'biber' },
-          { id: 'p_elli', name: 'Elli', color: '#ec4899', avatarId: 'stinktier' }
+          { id: 'p_elli', name: 'Elli', color: '#be185d', avatarId: 'stinktier' }
         ],
         avatarImages: {},
         soundEnabled: true,
@@ -283,7 +307,6 @@
         if (!parsed.avatarImages) parsed.avatarImages = {};
         if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = true;
 
-        // Wizard automatisch bei bestehenden Nutzern nachrüsten, falls noch nicht vorhanden
         if (!parsed.templates.some(t => t.id === 'tpl_wizard' || t.mode === 'wizard')) {
           parsed.templates.unshift(getWizardTemplate());
         }
@@ -297,13 +320,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Speicherfehler!', 'bg-red-600');
+        showToast('Speicherfehler!', 'bg-red-700');
       }
     }
 
-    // =========================================================================
-    // WEB AUDIO FANFARE
-    // =========================================================================
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -353,9 +373,9 @@
       updateMuteButtons();
       if (state.soundEnabled) {
         playVictoryFanfare(true);
-        showToast('Sound aktiviert 🔊', 'bg-indigo-600');
+        showToast('Sound aktiviert 🔊', 'bg-amber-700');
       } else {
-        showToast('Sound stummgeschaltet 🔇', 'bg-slate-700');
+        showToast('Sound stummgeschaltet 🔇', 'bg-stone-700');
       }
       if (currentTab === 'settings') render();
     }
@@ -365,9 +385,6 @@
       if (btn) btn.textContent = state.soundEnabled ? '🔊' : '🔇';
     }
 
-    // =========================================================================
-    // CONFETTI
-    // =========================================================================
     let confettiAnimId = null;
     let confettiPieces = [];
 
@@ -379,7 +396,7 @@
       canvas.height = window.innerHeight;
       canvas.classList.remove('hidden');
       const ctx = canvas.getContext('2d');
-      const colors = ['#facc15', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#38bdf8', '#f87171', '#ffffff'];
+      const colors = ['#facc15', '#d97706', '#10b981', '#a8a29e', '#d6d3d1', '#b45309', '#f87171', '#ffffff'];
 
       confettiPieces = Array.from({ length: 120 }, () => ({
         x: Math.random() * canvas.width,
@@ -435,10 +452,10 @@
     }
 
     let toastTimer = null;
-    function showToast(message, bgClass = 'bg-emerald-600') {
+    function showToast(message, bgClass = 'bg-emerald-700/95') {
       const toast = document.getElementById('toast');
       const inner = document.getElementById('toastInner');
-      inner.className = `${bgClass} text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl shadow-black/40 flex items-center gap-2 whitespace-nowrap`;
+      inner.className = `${bgClass} text-white text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl shadow-black/50 flex items-center gap-2 whitespace-nowrap`;
       inner.textContent = message;
       toast.classList.remove('opacity-0', '-translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
@@ -466,12 +483,12 @@
 
     function openConfirm(title, message, confirmLabel, onConfirm, isDanger = false, cancelLabel = 'Abbrechen') {
       const btnClass = isDanger
-        ? 'bg-red-600 hover:bg-red-500 text-white'
-        : 'bg-indigo-600 hover:bg-indigo-500 text-white';
+        ? 'bg-red-700 hover:bg-red-600 text-white'
+        : 'bg-amber-700 hover:bg-amber-600 text-white';
       openModal(title, `
-        <p class="text-slate-300 text-sm leading-relaxed mb-6">${message}</p>
+        <p class="text-stone-300 text-sm leading-relaxed mb-6">${message}</p>
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="closeModal()" class="touch-btn rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">${escapeHtml(cancelLabel)}</button>
+          <button onclick="closeModal()" class="touch-btn rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold text-sm">${escapeHtml(cancelLabel)}</button>
           <button id="confirmActionBtn" class="touch-btn rounded-2xl ${btnClass} font-semibold text-sm">${escapeHtml(confirmLabel)}</button>
         </div>
       `);
@@ -485,8 +502,8 @@
       currentTab = tab;
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tab;
-        btn.classList.toggle('text-indigo-400', active);
-        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('text-amber-400', active);
+        btn.classList.toggle('text-stone-400', !active);
       });
       render();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -519,6 +536,8 @@
         game.rounds.forEach(round => {
           const pScores = round.scores[playerId];
           if (!pScores) return;
+          const hasInput = (Number(pScores.wiz_bid || 0) !== 0) || (Number(pScores.wiz_tricks || 0) !== 0) || Boolean(pScores._touched);
+          if (!hasInput) return;
           total += calcWizardRoundPoints(pScores.wiz_bid, pScores.wiz_tricks);
         });
         return total;
@@ -561,7 +580,7 @@
           } else {
             subEl.textContent = g.templateSnapshot.lowestWins ? 'Niedrigste Punktzahl gewinnt' : 'Höchste Punktzahl gewinnt';
           }
-          actionsEl.innerHTML = `<button onclick="finishGamePrompt()" class="touch-btn px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20">Beenden</button>`;
+          actionsEl.innerHTML = `<button onclick="finishGamePrompt()" class="touch-btn px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-lg shadow-black/30">Beenden</button>`;
           main.innerHTML = renderActiveGame();
         } else {
           titleEl.textContent = 'Brettspiel-Tracker';
@@ -571,12 +590,12 @@
       } else if (currentTab === 'templates') {
         titleEl.textContent = 'Spielesammlung';
         subEl.textContent = `${state.templates.length} gespeicherte Vorlagen`;
-        actionsEl.innerHTML = `<button onclick="openTemplateEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ Neu</button>`;
+        actionsEl.innerHTML = `<button onclick="openTemplateEditor(null)" class="touch-btn px-3.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+ Neu</button>`;
         main.innerHTML = renderTemplates();
       } else if (currentTab === 'players') {
         titleEl.textContent = 'Spieler';
         subEl.textContent = `${state.players.length} Personen gespeichert`;
-        actionsEl.innerHTML = `<button onclick="openPlayerEditor(null)" class="touch-btn px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">+ Spieler</button>`;
+        actionsEl.innerHTML = `<button onclick="openPlayerEditor(null)" class="touch-btn px-3.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+ Spieler</button>`;
         main.innerHTML = renderPlayers();
       } else if (currentTab === 'history') {
         titleEl.textContent = 'Spielverlauf';
@@ -601,23 +620,23 @@
           : `${modeLabel} · ${t.categories.length} Kategorien${t.lowestWins ? ' · Wenigste gewinnt' : ''}`;
         return `
           <button onclick="selectNewGameTemplate('${t.id}')" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 ${
-            selected ? 'bg-indigo-600/20 border-indigo-500 ring-1 ring-indigo-500' : 'bg-card border-slate-800 hover:border-slate-700'
+            selected ? 'bg-amber-900/45 border-amber-500/80 ring-1 ring-amber-500/60' : 'glass-panel border-stone-700/70 hover:border-stone-500'
           }">
-            <div class="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
+            <div class="w-11 h-11 rounded-xl bg-stone-950/80 flex items-center justify-center text-2xl shrink-0 border border-stone-700/60">${t.icon}</div>
             <div class="flex-1 min-w-0">
-              <div class="font-bold text-white truncate">${escapeHtml(t.name)}</div>
-              <div class="text-xs text-slate-400 truncate">${subText}</div>
+              <div class="font-bold text-stone-100 truncate">${escapeHtml(t.name)}</div>
+              <div class="text-xs text-stone-400 truncate">${subText}</div>
             </div>
             <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
-              selected ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600'
+              selected ? 'border-amber-400 bg-amber-600 text-white' : 'border-stone-500'
             }">${selected ? '✓' : ''}</div>
           </button>
         `;
       }).join('');
 
       const wizardInfo = selectedTpl?.mode === 'wizard' ? `
-        <div class="mt-3 p-3 rounded-2xl bg-indigo-950/50 border border-indigo-500/30 text-xs text-indigo-200 leading-relaxed">
-          <div class="font-bold text-indigo-300 mb-0.5">🧙 Feste Rundenanzahl bei Wizard (60 Karten):</div>
+        <div class="mt-3 p-3 rounded-2xl bg-stone-950/75 border border-amber-600/40 text-xs text-stone-200 leading-relaxed">
+          <div class="font-bold text-amber-300 mb-0.5">🧙 Feste Rundenanzahl bei Wizard (60 Karten):</div>
           ${selectedPlayerIdsForNewGame.length >= 1
             ? `Bei <b>${selectedPlayerIdsForNewGame.length} ${selectedPlayerIdsForNewGame.length === 1 ? 'Spieler' : 'Spielern'}</b> werden automatisch <b>${getWizardRoundCount(selectedPlayerIdsForNewGame.length)} Runden</b> angelegt.`
             : '3 Spieler: <b>20 Runden</b> · 4 Spieler: <b>15 Runden</b> · 5 Spieler: <b>12 Runden</b> · 6 Spieler: <b>10 Runden</b>.'}
@@ -629,24 +648,24 @@
         if (!p) return '';
         const av = getAvatarObj(p.avatarId);
         return `
-          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between glass-sub border border-stone-700/80 rounded-xl px-3 py-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-xs font-bold text-slate-500 w-4 shrink-0">${idx + 1}.</span>
+              <span class="text-xs font-bold text-stone-400 w-4 shrink-0">${idx + 1}.</span>
               <button type="button" onclick="openQuickAvatarPicker('${p.id}')" class="relative shrink-0 active:scale-95 transition-transform" title="Charakter ändern">
-                ${renderAvatar(p, 'w-9 h-9', 'text-lg', 'ring-2 ring-slate-700')}
-                <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-indigo-600 text-white text-[9px] flex items-center justify-center border border-slate-900">✎</span>
+                ${renderAvatar(p, 'w-9 h-9', 'text-lg', 'ring-2 ring-stone-600')}
+                <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-700 text-white text-[9px] flex items-center justify-center border border-stone-900">✎</span>
               </button>
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-white truncate">${escapeHtml(p.name)}</div>
-                <button type="button" onclick="openQuickAvatarPicker('${p.id}')" class="text-[11px] text-indigo-400 hover:text-indigo-300 leading-none">
+                <div class="text-sm font-semibold text-stone-100 truncate">${escapeHtml(p.name)}</div>
+                <button type="button" onclick="openQuickAvatarPicker('${p.id}')" class="text-[11px] text-amber-400 hover:text-amber-300 leading-none">
                   ${av ? escapeHtml(av.name) : 'Avatar wählen'} · Ändern
                 </button>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="moveSelectedPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="touch-btn w-9 h-9 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 text-sm">↑</button>
-              <button onclick="moveSelectedPlayer(${idx}, 1)" ${idx === selectedPlayerIdsForNewGame.length - 1 ? 'disabled' : ''} class="touch-btn w-9 h-9 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 text-sm">↓</button>
-              <button onclick="togglePlayerForNewGame('${p.id}')" class="touch-btn w-9 h-9 rounded-lg bg-red-500/20 text-red-400 text-sm">✕</button>
+              <button onclick="moveSelectedPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="touch-btn w-9 h-9 rounded-lg bg-stone-800 text-stone-300 disabled:opacity-30 text-sm">↑</button>
+              <button onclick="moveSelectedPlayer(${idx}, 1)" ${idx === selectedPlayerIdsForNewGame.length - 1 ? 'disabled' : ''} class="touch-btn w-9 h-9 rounded-lg bg-stone-800 text-stone-300 disabled:opacity-30 text-sm">↓</button>
+              <button onclick="togglePlayerForNewGame('${p.id}')" class="touch-btn w-9 h-9 rounded-lg bg-red-900/40 text-red-300 text-sm">✕</button>
             </div>
           </div>
         `;
@@ -656,11 +675,11 @@
         const isSel = selectedPlayerIdsForNewGame.includes(p.id);
         return `
           <button onclick="togglePlayerForNewGame('${p.id}')" class="touch-btn p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all ${
-            isSel ? 'bg-emerald-500/15 border-emerald-500/70 text-white' : 'bg-card border-slate-800 text-slate-300 hover:border-slate-700'
+            isSel ? 'bg-stone-800/90 border-amber-500/80 text-white' : 'glass-panel border-stone-700/70 text-stone-300 hover:border-stone-500'
           }">
-            ${renderAvatar(p, 'w-9 h-9', 'text-lg', isSel ? 'ring-2 ring-emerald-400' : '')}
+            ${renderAvatar(p, 'w-9 h-9', 'text-lg', isSel ? 'ring-2 ring-amber-400' : '')}
             <span class="text-sm font-semibold truncate flex-1 text-left">${escapeHtml(p.name)}</span>
-            ${isSel ? '<span class="text-emerald-400 font-bold text-sm">✓</span>' : ''}
+            ${isSel ? '<span class="text-amber-400 font-bold text-sm">✓</span>' : ''}
           </button>
         `;
       }).join('');
@@ -669,24 +688,24 @@
 
       return `
         <div class="space-y-5">
-          <section class="bg-card/50 border border-slate-800/80 rounded-3xl p-4">
+          <section class="glass-panel border border-stone-700/70 rounded-3xl p-4 shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">1. Spiel wählen</h2>
-              <button onclick="navigate('templates')" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">Verwalten</button>
+              <h2 class="text-sm font-bold text-stone-200 uppercase tracking-wider">1. Spiel wählen</h2>
+              <button onclick="navigate('templates')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">Verwalten</button>
             </div>
             ${state.templates.length ? `<div class="space-y-2.5">${tplCards}</div>` : ''}
             ${wizardInfo}
           </section>
-          <section class="bg-card/50 border border-slate-800/80 rounded-3xl p-4">
+          <section class="glass-panel border border-stone-700/70 rounded-3xl p-4 shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">2. Mitspieler (${selectedPlayerIdsForNewGame.length})</h2>
-              <button onclick="openPlayerEditor(null)" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">+ Neuer Spieler</button>
+              <h2 class="text-sm font-bold text-stone-200 uppercase tracking-wider">2. Mitspieler (${selectedPlayerIdsForNewGame.length})</h2>
+              <button onclick="openPlayerEditor(null)" class="text-xs font-semibold text-amber-400 hover:text-amber-300">+ Neuer Spieler</button>
             </div>
             ${state.players.length ? `<div class="grid grid-cols-2 gap-2.5 mb-3">${playerGrid}</div>` : ''}
-            ${selectedPlayerIdsForNewGame.length > 0 ? `<div class="mt-3 pt-3 border-t border-slate-800"><div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Reihenfolge</div><div class="space-y-2">${selectedChips}</div></div>` : ''}
+            ${selectedPlayerIdsForNewGame.length > 0 ? `<div class="mt-3 pt-3 border-t border-stone-700/80"><div class="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mb-2">Reihenfolge</div><div class="space-y-2">${selectedChips}</div></div>` : ''}
           </section>
           <button onclick="startNewGame()" ${canStart ? '' : 'disabled'} class="w-full touch-btn py-4 rounded-2xl font-bold text-base shadow-xl transition-all ${
-            canStart ? 'bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white shadow-indigo-900/40 active:scale-[0.98]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            canStart ? 'bg-gradient-to-r from-amber-700 to-stone-700 hover:from-amber-600 hover:to-stone-600 text-white border border-amber-500/40 active:scale-[0.98]' : 'bg-stone-800/80 text-stone-500 cursor-not-allowed'
           }">🎲 Spiel starten</button>
         </div>
       `;
@@ -716,12 +735,7 @@
         for (let r = 1; r <= totalRounds; r++) {
           const scores = {};
           players.forEach(p => { scores[p.id] = { wiz_bid: 0, wiz_tricks: 0 }; });
-          rounds.push({
-            id: generateId('rnd'),
-            label: `Runde ${r}`,
-            cards: r,
-            scores
-          });
+          rounds.push({ id: generateId('rnd'), label: `Runde ${r}`, cards: r, scores });
         }
       } else {
         const firstRoundScores = {};
@@ -742,10 +756,10 @@
       const isWizard = tpl.mode === 'wizard';
 
       const subNav = `
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 mb-4">
-          <button onclick="setActiveSubTab('score')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'score' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Punkte</button>
-          <button onclick="setActiveSubTab('rounds')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rounds' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Runden (${g.rounds.length})</button>
-          <button onclick="setActiveSubTab('rank')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rank' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400'}">Rangliste</button>
+        <div class="grid grid-cols-3 gap-1.5 glass-sub p-1.5 rounded-2xl border border-stone-700/80 mb-4">
+          <button onclick="setActiveSubTab('score')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'score' ? 'bg-amber-700 text-white shadow' : 'text-stone-400'}">Punkte</button>
+          <button onclick="setActiveSubTab('rounds')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rounds' ? 'bg-amber-700 text-white shadow' : 'text-stone-400'}">Runden (${g.rounds.length})</button>
+          <button onclick="setActiveSubTab('rank')" class="touch-btn py-2 rounded-xl text-xs font-bold ${activeGameSubTab === 'rank' ? 'bg-amber-700 text-white shadow' : 'text-stone-400'}">Rangliste</button>
         </div>
       `;
 
@@ -754,14 +768,14 @@
         const currentRound = g.rounds[selectedRoundIdx];
         const roundSelector = tpl.mode !== 'final' ? `
           <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
-            ${g.rounds.map((r, idx) => `<button onclick="selectRound(${idx})" class="touch-btn px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border ${idx === selectedRoundIdx ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-card border-slate-800 text-slate-300'}">${isWizard ? `R${idx + 1}` : escapeHtml(r.label)}</button>`).join('')}
-            ${!isWizard ? `<button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 text-indigo-300">+ Runde</button>` : ''}
+            ${g.rounds.map((r, idx) => `<button onclick="selectRound(${idx})" class="touch-btn px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border ${idx === selectedRoundIdx ? 'bg-emerald-700 border-emerald-500 text-white' : 'glass-panel border-stone-700/80 text-stone-300'}">${isWizard ? `R${idx + 1}` : escapeHtml(r.label)}</button>`).join('')}
+            ${!isWizard ? `<button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap glass-sub hover:bg-stone-800 border border-dashed border-stone-500 text-amber-300">+ Runde</button>` : ''}
           </div>` : '';
 
         const wizardBanner = isWizard ? `
-          <div class="flex items-center justify-between bg-slate-900/90 border border-indigo-500/30 rounded-2xl px-4 py-2.5 mb-3 text-xs">
-            <span class="font-bold text-indigo-300">Runde ${selectedRoundIdx + 1} / ${g.rounds.length} (${currentRound.cards || selectedRoundIdx + 1} ${(currentRound.cards || selectedRoundIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>
-            <span class="text-slate-400">20 + 10/Stich · −10/Abw.</span>
+          <div class="flex items-center justify-between glass-sub border border-amber-600/40 rounded-2xl px-4 py-2.5 mb-3 text-xs">
+            <span class="font-bold text-amber-300">Runde ${selectedRoundIdx + 1} / ${g.rounds.length} (${currentRound.cards || selectedRoundIdx + 1} ${(currentRound.cards || selectedRoundIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>
+            <span class="text-stone-400">20 + 10/Stich · −10/Abw.</span>
           </div>
         ` : '';
 
@@ -773,28 +787,28 @@
             const bid = Number(pScores.wiz_bid || 0);
             const tricks = Number(pScores.wiz_tricks || 0);
             const rndPts = calcWizardRoundPoints(bid, tricks);
-            const ptsClass = rndPts > 0 ? 'text-emerald-400' : rndPts < 0 ? 'text-red-400' : 'text-slate-400';
+            const ptsClass = rndPts > 0 ? 'text-emerald-400' : rndPts < 0 ? 'text-red-400' : 'text-stone-400';
             const ptsLabel = rndPts > 0 ? `+${rndPts}` : `${rndPts}`;
 
             catRows = `
               <div class="flex items-center justify-between gap-2 py-2 first:pt-0">
-                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200">Ansage</span></div>
+                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-stone-200">Ansage</span></div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="adjustScore('${p.id}', 'wiz_bid', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
-                  <input type="number" inputmode="numeric" value="${bid}" onchange="setScoreDirect('${p.id}', 'wiz_bid', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
-                  <button onclick="adjustScore('${p.id}', 'wiz_bid', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
+                  <button onclick="adjustScore('${p.id}', 'wiz_bid', -1)" class="touch-btn w-11 h-11 rounded-xl bg-stone-800 text-white font-bold text-xl">−</button>
+                  <input type="number" inputmode="numeric" value="${bid}" onchange="setScoreDirect('${p.id}', 'wiz_bid', this.value)" class="w-16 h-11 text-center rounded-xl bg-stone-950/90 border border-stone-700 text-white font-bold text-base" />
+                  <button onclick="adjustScore('${p.id}', 'wiz_bid', 1)" class="touch-btn w-11 h-11 rounded-xl bg-amber-700 text-white font-bold text-xl">+</button>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-800/80">
-                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200">Gemachte Stiche</span></div>
+              <div class="flex items-center justify-between gap-2 py-2 border-t border-stone-800/80">
+                <div class="min-w-0 flex-1"><span class="text-sm font-medium text-stone-200">Gemachte Stiche</span></div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
-                  <input type="number" inputmode="numeric" value="${tricks}" onchange="setScoreDirect('${p.id}', 'wiz_tricks', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
-                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
+                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', -1)" class="touch-btn w-11 h-11 rounded-xl bg-stone-800 text-white font-bold text-xl">−</button>
+                  <input type="number" inputmode="numeric" value="${tricks}" onchange="setScoreDirect('${p.id}', 'wiz_tricks', this.value)" class="w-16 h-11 text-center rounded-xl bg-stone-950/90 border border-stone-700 text-white font-bold text-base" />
+                  <button onclick="adjustScore('${p.id}', 'wiz_tricks', 1)" class="touch-btn w-11 h-11 rounded-xl bg-amber-700 text-white font-bold text-xl">+</button>
                 </div>
               </div>
-              <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
-                <span class="text-slate-400">Punkte diese Runde:</span>
+              <div class="flex items-center justify-between pt-2 border-t border-stone-800/80 text-xs">
+                <span class="text-stone-400">Punkte diese Runde:</span>
                 <span class="font-extrabold ${ptsClass}">${ptsLabel} Pkt.</span>
               </div>
             `;
@@ -803,22 +817,22 @@
               const val = Number(pScores[cat.id] || 0);
               const weightInfo = (cat.weight && cat.weight !== 1) ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">×${cat.weight}</span>` : '';
               return `
-                <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-800/80 first:border-t-0 first:pt-0">
-                  <div class="min-w-0 flex-1"><span class="text-sm font-medium text-slate-200 truncate">${escapeHtml(cat.name)}</span> ${weightInfo}</div>
+                <div class="flex items-center justify-between gap-2 py-2 border-t border-stone-800/80 first:border-t-0 first:pt-0">
+                  <div class="min-w-0 flex-1"><span class="text-sm font-medium text-stone-200 truncate">${escapeHtml(cat.name)}</span> ${weightInfo}</div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="adjustScore('${p.id}', '${cat.id}', -1)" class="touch-btn w-11 h-11 rounded-xl bg-slate-800 text-white font-bold text-xl">−</button>
-                    <input type="number" inputmode="numeric" value="${val}" onchange="setScoreDirect('${p.id}', '${cat.id}', this.value)" class="w-16 h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-base" />
-                    <button onclick="adjustScore('${p.id}', '${cat.id}', 1)" class="touch-btn w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-xl">+</button>
+                    <button onclick="adjustScore('${p.id}', '${cat.id}', -1)" class="touch-btn w-11 h-11 rounded-xl bg-stone-800 text-white font-bold text-xl">−</button>
+                    <input type="number" inputmode="numeric" value="${val}" onchange="setScoreDirect('${p.id}', '${cat.id}', this.value)" class="w-16 h-11 text-center rounded-xl bg-stone-950/90 border border-stone-700 text-white font-bold text-base" />
+                    <button onclick="adjustScore('${p.id}', '${cat.id}', 1)" class="touch-btn w-11 h-11 rounded-xl bg-amber-700 text-white font-bold text-xl">+</button>
                   </div>
                 </div>`;
             }).join('');
           }
 
           return `
-            <div class="bg-card border border-slate-800 rounded-3xl p-4 shadow-sm">
+            <div class="glass-panel border border-stone-700/75 rounded-3xl p-4 shadow-lg">
               <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', 'shadow ring-2 ring-slate-700/80')}<div class="font-bold text-white text-base truncate">${escapeHtml(p.name)}</div></div>
-                <div class="text-right shrink-0"><div class="text-[10px] uppercase text-slate-400 font-semibold">Gesamt</div><div class="text-xl font-extrabold text-emerald-400">${total}</div></div>
+                <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', 'shadow ring-2 ring-stone-600/80')}<div class="font-bold text-stone-100 text-base truncate">${escapeHtml(p.name)}</div></div>
+                <div class="text-right shrink-0"><div class="text-[10px] uppercase text-stone-400 font-semibold">Gesamt</div><div class="text-xl font-extrabold text-emerald-400">${total}</div></div>
               </div>
               <div>${catRows}</div>
             </div>`;
@@ -826,33 +840,33 @@
 
         const wizardNavBtns = isWizard ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
-            <button onclick="selectRound(${selectedRoundIdx - 1})" ${selectedRoundIdx === 0 ? 'disabled' : ''} class="touch-btn py-3.5 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm disabled:opacity-30">← Vorherige</button>
+            <button onclick="selectRound(${selectedRoundIdx - 1})" ${selectedRoundIdx === 0 ? 'disabled' : ''} class="touch-btn py-3.5 rounded-2xl bg-stone-800/90 text-stone-200 font-bold text-sm disabled:opacity-30">← Vorherige</button>
             ${selectedRoundIdx < g.rounds.length - 1
-              ? `<button onclick="selectRound(${selectedRoundIdx + 1})" class="touch-btn py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">Nächste Runde →</button>`
-              : `<button onclick="finishGamePrompt()" class="touch-btn py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">🏆 Auswerten</button>`}
+              ? `<button onclick="selectRound(${selectedRoundIdx + 1})" class="touch-btn py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-sm">Nächste Runde →</button>`
+              : `<button onclick="finishGamePrompt()" class="touch-btn py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm">🏆 Auswerten</button>`}
           </div>
         ` : '';
 
-        content = `${roundSelector}${wizardBanner}<div class="space-y-3.5">${playerCards}</div>${wizardNavBtns}<button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/80 hover:text-red-400 text-xs font-semibold">Laufendes Spiel abbrechen</button>`;
+        content = `${roundSelector}${wizardBanner}<div class="space-y-3.5">${playerCards}</div>${wizardNavBtns}<button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/85 hover:text-red-300 text-xs font-semibold">Laufendes Spiel abbrechen</button>`;
       } else if (activeGameSubTab === 'rounds') {
         content = `<div class="space-y-3">${g.rounds.map((r, rIdx) => `
-          <div class="bg-card border ${rIdx === selectedRoundIdx ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4">
+          <div class="glass-panel border ${rIdx === selectedRoundIdx ? 'border-emerald-500/70' : 'border-stone-700/75'} rounded-2xl p-4">
             <div class="flex items-center justify-between">
               <div>
-                <span class="font-bold text-white">${escapeHtml(r.label)}</span>
-                ${isWizard ? `<span class="ml-2 text-xs text-slate-400">(${r.cards || rIdx + 1} ${(r.cards || rIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>` : ''}
+                <span class="font-bold text-stone-100">${escapeHtml(r.label)}</span>
+                ${isWizard ? `<span class="ml-2 text-xs text-stone-400">(${r.cards || rIdx + 1} ${(r.cards || rIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="editRoundFromHistory(${rIdx})" class="touch-btn px-3 h-9 rounded-lg bg-slate-800 text-xs font-semibold text-indigo-300">Öffnen</button>
-                ${!isWizard && g.rounds.length > 1 ? `<button onclick="deleteRoundPrompt(${rIdx})" class="touch-btn px-2.5 h-9 rounded-lg bg-red-500/15 text-xs font-semibold text-red-400">🗑️</button>` : ''}
+                <button onclick="editRoundFromHistory(${rIdx})" class="touch-btn px-3 h-9 rounded-lg bg-stone-800 text-xs font-semibold text-amber-300">Öffnen</button>
+                ${!isWizard && g.rounds.length > 1 ? `<button onclick="deleteRoundPrompt(${rIdx})" class="touch-btn px-2.5 h-9 rounded-lg bg-red-900/40 text-xs font-semibold text-red-300">🗑️</button>` : ''}
               </div>
             </div>
           </div>`).join('')}</div>`;
       } else {
         const board = getLeaderboard(g);
         content = `<div class="space-y-3">${board.map(p => `
-          <div class="bg-card border ${p.rank === 1 ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-4 flex items-center justify-between">
-            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-white truncate">${escapeHtml(p.name)}</span></div>
+          <div class="glass-panel border ${p.rank === 1 ? 'border-amber-500/60' : 'border-stone-700/75'} rounded-2xl p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-stone-100 truncate">${escapeHtml(p.name)}</span></div>
             <span class="text-2xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}">${p.total}</span>
           </div>`).join('')}</div>`;
       }
@@ -877,7 +891,7 @@
     }
     function deleteRoundPrompt(idx) {
       openConfirm('Runde wirklich löschen?', `Möchtest du die Runde "${escapeHtml(state.activeGame.rounds[idx].label)}" wirklich löschen?`, 'Ja', () => {
-        state.activeGame.rounds.splice(idx, 1); selectedRoundIdx = Math.max(0, state.activeGame.rounds.length - 1); saveState(); render(); showToast('Runde gelöscht', 'bg-slate-700');
+        state.activeGame.rounds.splice(idx, 1); selectedRoundIdx = Math.max(0, state.activeGame.rounds.length - 1); saveState(); render(); showToast('Runde gelöscht', 'bg-stone-700');
       }, true, 'Nein');
     }
     function adjustScore(playerId, catId, delta) {
@@ -886,7 +900,9 @@
       const cat = g.templateSnapshot.categories.find(c => c.id === catId);
       let next = Number(round.scores[playerId][catId] || 0) + delta;
       if (cat && !cat.allowNegative && next < 0) next = 0;
-      round.scores[playerId][catId] = next; saveState(); render();
+      round.scores[playerId][catId] = next;
+      if (g.templateSnapshot.mode === 'wizard') round.scores[playerId]._touched = true;
+      saveState(); render();
     }
     function setScoreDirect(playerId, catId, rawVal) {
       const g = state.activeGame; if (!g) return;
@@ -894,11 +910,13 @@
       const cat = g.templateSnapshot.categories.find(c => c.id === catId);
       let val = Number(rawVal); if (isNaN(val)) val = 0;
       if (cat && !cat.allowNegative && val < 0) val = 0;
-      round.scores[playerId][catId] = val; saveState(); render();
+      round.scores[playerId][catId] = val;
+      if (g.templateSnapshot.mode === 'wizard') round.scores[playerId]._touched = true;
+      saveState(); render();
     }
     function discardActiveGamePrompt() {
       openConfirm('Spiel wirklich abbrechen?', 'Möchtest du das laufende Spiel wirklich abbrechen? Der Spielstand geht verloren.', 'Ja', () => {
-        state.activeGame = null; saveState(); render(); showToast('Spiel verworfen', 'bg-slate-700');
+        state.activeGame = null; saveState(); render(); showToast('Spiel verworfen', 'bg-stone-700');
       }, true, 'Nein');
     }
 
@@ -916,8 +934,8 @@
           <span class="absolute -bottom-1 right-2 ${winners.length > 1 ? 'text-4xl' : 'text-5xl'} drop-shadow-xl">👑</span>
         </div>`).join('');
       const podium = board.slice(0, 3).map(p => `
-        <div class="flex items-center justify-between bg-slate-800/80 rounded-2xl px-4 py-3 ${p.rank === 1 ? 'border border-amber-500/60' : ''}">
-          <div class="flex items-center gap-3 min-w-0"><span>${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉'}</span>${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-white truncate">${escapeHtml(p.name)}</span></div>
+        <div class="flex items-center justify-between bg-stone-800/85 rounded-2xl px-4 py-3 ${p.rank === 1 ? 'border border-amber-500/60' : ''}">
+          <div class="flex items-center gap-3 min-w-0"><span>${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : '🥉'}</span>${renderAvatar(p, 'w-11 h-11', 'text-2xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}<span class="font-bold text-stone-100 truncate">${escapeHtml(p.name)}</span></div>
           <span class="text-xl font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}">${p.total} Pkt.</span>
         </div>`).join('');
       openModal('🏆 Spiel beendet!', `
@@ -926,7 +944,7 @@
           <div class="text-2xl font-extrabold text-amber-400 mt-1">${winnerLabel} (${winners[0].total} Pkt.)</div>
         </div>
         <div class="space-y-2 mb-6">${podium}</div>
-        <button onclick="saveAndCloseGame()" class="w-full touch-btn py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">Im Verlauf speichern & beenden</button>
+        <button onclick="saveAndCloseGame()" class="w-full touch-btn py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm">Im Verlauf speichern & beenden</button>
       `);
       startConfetti();
     }
@@ -967,18 +985,18 @@
 
     function renderTemplates() {
       return `<div class="space-y-3">${state.templates.map(t => `
-        <div class="bg-card border border-slate-800 rounded-2xl p-4">
+        <div class="glass-panel border border-stone-700/75 rounded-2xl p-4 shadow-lg">
           <div class="flex items-start gap-3">
-            <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
+            <div class="w-12 h-12 rounded-xl bg-stone-950/80 flex items-center justify-center text-2xl shrink-0 border border-stone-700/60">${t.icon}</div>
             <div class="flex-1 min-w-0">
-              <div class="font-bold text-white text-base truncate">${escapeHtml(t.name)}</div>
-              <div class="text-xs text-slate-400 mt-0.5">${getModeLabel(t.mode)}</div>
-              <div class="flex flex-wrap gap-1 mt-2">${t.categories.map(c => `<span class="text-[11px] bg-slate-900 text-slate-300 px-2 py-0.5 rounded-md">${escapeHtml(getCategoryDisplay(c))}</span>`).join('')}</div>
+              <div class="font-bold text-stone-100 text-base truncate">${escapeHtml(t.name)}</div>
+              <div class="text-xs text-stone-400 mt-0.5">${getModeLabel(t.mode)}</div>
+              <div class="flex flex-wrap gap-1 mt-2">${t.categories.map(c => `<span class="text-[11px] bg-stone-950/80 text-stone-300 px-2 py-0.5 rounded-md border border-stone-800">${escapeHtml(getCategoryDisplay(c))}</span>`).join('')}</div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-slate-800">
-            <button onclick="openTemplateEditor('${t.id}')" class="touch-btn rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Bearbeiten</button>
-            <button onclick="deleteTemplatePrompt('${t.id}')" class="touch-btn rounded-xl bg-red-500/15 text-red-400 text-xs font-bold">Löschen</button>
+          <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-stone-800">
+            <button onclick="openTemplateEditor('${t.id}')" class="touch-btn rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold">Bearbeiten</button>
+            <button onclick="deleteTemplatePrompt('${t.id}')" class="touch-btn rounded-xl bg-red-900/40 text-red-300 text-xs font-bold">Löschen</button>
           </div>
         </div>`).join('')}</div>`;
     }
@@ -989,14 +1007,112 @@
       renderTemplateEditorModal();
     }
     function renderTemplateEditorModal() {
-      openModal('Vorlage bearbeiten', `
+      const catHtml = editingTpl.categories.map((c, idx) => `
+        <div class="bg-stone-950/85 border border-stone-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input type="text" placeholder="Kategorie-Name" value="${escapeHtml(c.name)}"
+              oninput="editingTpl.categories[${idx}].name = this.value"
+              class="flex-1 h-11 px-3 rounded-xl bg-stone-900 border border-stone-700 text-white text-sm focus:outline-none focus:border-amber-500" />
+            ${editingTpl.categories.length > 1 ? `
+              <button type="button" onclick="removeTplCat(${idx})" class="touch-btn w-11 h-11 rounded-xl bg-red-900/40 text-red-300 text-sm">🗑️</button>
+            ` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-1.5 text-stone-300">
+              Faktor:
+              <input type="number" step="0.5" value="${c.weight ?? 1}"
+                onchange="editingTpl.categories[${idx}].weight = parseFloat(this.value) || 1"
+                class="w-16 h-9 text-center rounded-lg bg-stone-900 border border-stone-700 text-white font-semibold" />
+            </label>
+            <label class="flex items-center gap-2 text-stone-300 cursor-pointer">
+              <input type="checkbox" ${c.allowNegative ? 'checked' : ''}
+                onchange="editingTpl.categories[${idx}].allowNegative = this.checked"
+                class="w-4 h-4 rounded accent-amber-600" />
+              Minus erlaubt
+            </label>
+          </div>
+        </div>
+      `).join('');
+
+      const emojiGrid = EMOJI_OPTIONS.map(em => `
+        <button type="button" onclick="editingTpl.icon='${em}'; renderTemplateEditorModal();"
+          class="h-10 rounded-xl text-xl flex items-center justify-center ${editingTpl.icon === em ? 'bg-amber-700 ring-2 ring-amber-400' : 'bg-stone-800'}">${em}</button>
+      `).join('');
+
+      openModal(state.templates.some(t => t.id === editingTpl.id) ? 'Vorlage bearbeiten' : 'Neue Vorlage', `
         <div class="space-y-4">
-          <input type="text" placeholder="Spielname" value="${escapeHtml(editingTpl.name)}" oninput="editingTpl.name = this.value" class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold" />
-          <button onclick="saveTemplateEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Vorlage speichern</button>
-        </div>`);
+          <div>
+            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1.5">Spielname</label>
+            <input type="text" placeholder="z.B. Carcassonne, Wizard..." value="${escapeHtml(editingTpl.name)}"
+              oninput="editingTpl.name = this.value"
+              class="w-full h-12 px-3.5 rounded-xl bg-stone-950/90 border border-stone-700 text-white font-semibold focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1.5">Symbol</label>
+            <div class="grid grid-cols-8 gap-1.5">${emojiGrid}</div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-400 uppercase mb-1.5">Wertungsmodus</label>
+            <select onchange="editingTpl.mode = this.value; renderTemplateEditorModal();" class="w-full h-12 px-3 rounded-xl bg-stone-950/90 border border-stone-700 text-white text-sm font-medium focus:outline-none focus:border-amber-500">
+              <option value="round" ${editingTpl.mode === 'round' ? 'selected' : ''}>Rundenweise (mehrere Runden)</option>
+              <option value="final" ${editingTpl.mode === 'final' ? 'selected' : ''}>Endwertung (einmalig nach Kategorien)</option>
+              <option value="simple" ${editingTpl.mode === 'simple' ? 'selected' : ''}>Einfach (nur Rundenpunkte)</option>
+              <option value="wizard" ${editingTpl.mode === 'wizard' ? 'selected' : ''}>Wizard (feste Rundenzahl, Ansage & Stiche)</option>
+            </select>
+          </div>
+
+          <label class="flex items-center justify-between bg-stone-950/85 border border-stone-800 rounded-xl px-4 py-3 cursor-pointer">
+            <span class="text-sm font-medium text-stone-200">Niedrigste Punktzahl gewinnt</span>
+            <input type="checkbox" ${editingTpl.lowestWins ? 'checked' : ''} onchange="editingTpl.lowestWins = this.checked" class="w-5 h-5 accent-amber-600" />
+          </label>
+
+          ${editingTpl.mode !== 'wizard' ? `
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-stone-400 uppercase">Kategorien</label>
+                <button type="button" onclick="addTplCat()" class="text-xs font-bold text-amber-400">+ Kategorie</button>
+              </div>
+              <div class="space-y-2.5">${catHtml}</div>
+            </div>
+          ` : `
+            <div class="p-3 rounded-2xl bg-stone-950/85 border border-amber-600/40 text-xs text-stone-200">
+              Bei Wizard werden Rundenanzahl (60 ÷ Spieler) und Punkte (20 + 10/Stich bzw. −10/Abweichung) automatisch verwaltet.
+            </div>
+          `}
+
+          <button onclick="saveTemplateEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-sm">
+            Vorlage speichern
+          </button>
+        </div>
+      `);
+    }
+
+    function addTplCat() {
+      editingTpl.categories.push({ id: generateId('cat'), name: '', weight: 1, allowNegative: false });
+      renderTemplateEditorModal();
+    }
+
+    function removeTplCat(idx) {
+      editingTpl.categories.splice(idx, 1);
+      renderTemplateEditorModal();
     }
     function saveTemplateEditor() {
-      const name = editingTpl.name.trim(); if (!name) return; editingTpl.name = name;
+      const name = editingTpl.name.trim();
+      if (!name) {
+        showToast('Bitte einen Spielnamen eingeben', 'bg-amber-700');
+        return;
+      }
+      editingTpl.name = name;
+      if (editingTpl.mode === 'wizard') {
+        editingTpl.categories = [
+          { id: 'wiz_bid', name: 'Ansage', weight: 1, allowNegative: false },
+          { id: 'wiz_tricks', name: 'Stiche', weight: 1, allowNegative: false }
+        ];
+      } else {
+        editingTpl.categories = editingTpl.categories.map(c => ({ ...c, name: (c.name || '').trim() || 'Punkte' }));
+      }
       const idx = state.templates.findIndex(t => t.id === editingTpl.id);
       if (idx >= 0) state.templates[idx] = editingTpl; else state.templates.unshift(editingTpl);
       saveState(); closeModal(); render(); showToast('Vorlage gespeichert!');
@@ -1004,7 +1120,7 @@
     function deleteTemplatePrompt(id) {
       const tpl = state.templates.find(t => t.id === id); if (!tpl) return;
       openConfirm('Spiel wirklich löschen?', `Möchtest du dieses Spiel ("${escapeHtml(tpl.name)}") wirklich löschen?`, 'Ja', () => {
-        state.templates = state.templates.filter(t => t.id !== id); saveState(); render(); showToast('Vorlage gelöscht', 'bg-slate-700');
+        state.templates = state.templates.filter(t => t.id !== id); saveState(); render(); showToast('Vorlage gelöscht', 'bg-stone-700');
       }, true, 'Nein');
     }
 
@@ -1012,11 +1128,11 @@
       return `<div class="space-y-2.5">${state.players.map(p => {
         const av = getAvatarObj(p.avatarId);
         return `
-          <div class="bg-card border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-12 h-12', 'text-2xl', 'shadow ring-2 ring-slate-700/70')}<div class="min-w-0"><div class="font-bold text-white text-base truncate">${escapeHtml(p.name)}</div><div class="text-[11px] text-slate-400 truncate">${av ? escapeHtml(av.name) : ''}</div></div></div>
+          <div class="glass-panel border border-stone-700/75 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">${renderAvatar(p, 'w-12 h-12', 'text-2xl', 'shadow ring-2 ring-stone-600/70')}<div class="min-w-0"><div class="font-bold text-stone-100 text-base truncate">${escapeHtml(p.name)}</div><div class="text-[11px] text-stone-400 truncate">${av ? escapeHtml(av.name) : ''}</div></div></div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="openPlayerEditor('${p.id}')" class="touch-btn px-3 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Ändern</button>
-              <button onclick="deletePlayerPrompt('${p.id}')" class="touch-btn w-11 rounded-xl bg-red-500/15 text-red-400 text-sm">🗑️</button>
+              <button onclick="openPlayerEditor('${p.id}')" class="touch-btn px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-semibold text-stone-200">Ändern</button>
+              <button onclick="deletePlayerPrompt('${p.id}')" class="touch-btn w-11 rounded-xl bg-red-900/40 text-red-300 text-sm">🗑️</button>
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1025,7 +1141,7 @@
     function openQuickAvatarPicker(playerId) {
       const p = state.players.find(x => x.id === playerId); if (!p) return;
       openModal(`Charakter für ${p.name}`, `<div class="grid grid-cols-3 gap-2.5">${CHARACTER_AVATARS.map(av => `
-        <button type="button" onclick="setPlayerAvatarQuick('${p.id}', '${av.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border-2 ${p.avatarId === av.id ? 'bg-indigo-600/25 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+        <button type="button" onclick="setPlayerAvatarQuick('${p.id}', '${av.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border-2 ${p.avatarId === av.id ? 'bg-amber-900/45 border-amber-400' : 'bg-stone-950/85 border-stone-800'}">
           ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
           <span class="text-xs font-semibold text-white">${escapeHtml(av.name)}</span>
         </button>`).join('')}</div>`);
@@ -1043,13 +1159,13 @@
     function renderPlayerEditorModal() {
       openModal('Spieler bearbeiten', `
         <div class="space-y-4">
-          <input type="text" placeholder="Name" value="${escapeHtml(editingPlayer.name)}" oninput="editingPlayer.name = this.value" class="w-full h-12 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold" />
+          <input type="text" placeholder="Name" value="${escapeHtml(editingPlayer.name)}" oninput="editingPlayer.name = this.value" class="w-full h-12 px-3.5 rounded-xl bg-stone-950/90 border border-stone-700 text-white font-semibold" />
           <div class="grid grid-cols-3 gap-2">${CHARACTER_AVATARS.map(av => `
-            <button type="button" onclick="editingPlayer.avatarId='${av.id}'; renderPlayerEditorModal();" class="flex flex-col items-center gap-1 p-2 rounded-2xl border-2 ${editingPlayer.avatarId === av.id ? 'bg-indigo-600/25 border-indigo-400' : 'bg-slate-950 border-slate-800'}">
+            <button type="button" onclick="editingPlayer.avatarId='${av.id}'; renderPlayerEditorModal();" class="flex flex-col items-center gap-1 p-2 rounded-2xl border-2 ${editingPlayer.avatarId === av.id ? 'bg-amber-900/45 border-amber-400' : 'bg-stone-950/85 border-stone-800'}">
               ${renderAvatar({ avatarId: av.id, name: av.name }, 'w-14 h-14', 'text-3xl')}
               <span class="text-[11px] font-semibold text-white">${escapeHtml(av.name)}</span>
             </button>`).join('')}</div>
-          <button onclick="savePlayerEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Speichern</button>
+          <button onclick="savePlayerEditor()" class="w-full touch-btn py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-sm">Speichern</button>
         </div>`);
     }
     function savePlayerEditor() {
@@ -1061,41 +1177,41 @@
     function deletePlayerPrompt(id) {
       const p = state.players.find(x => x.id === id); if (!p) return;
       openConfirm('Spieler wirklich löschen?', `Möchtest du diesen Spieler ("${escapeHtml(p.name)}") wirklich löschen?`, 'Ja', () => {
-        state.players = state.players.filter(x => x.id !== id); saveState(); render(); showToast('Spieler entfernt', 'bg-slate-700');
+        state.players = state.players.filter(x => x.id !== id); saveState(); render(); showToast('Spieler entfernt', 'bg-stone-700');
       }, true, 'Nein');
     }
 
     function renderHistory() {
       return `<div class="space-y-3">${state.history.map((g, idx) => `
-        <div class="bg-card border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
-          <div><div class="font-bold text-white">${escapeHtml(g.templateSnapshot.name)}</div><div class="text-xs text-slate-400">${g.rounds.length} Runden</div></div>
-          <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-500/15 text-red-400 text-xs">🗑️</button>
+        <div class="glass-panel border border-stone-700/75 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+          <div><div class="font-bold text-stone-100">${escapeHtml(g.templateSnapshot.name)}</div><div class="text-xs text-stone-400">${g.rounds.length} Runden</div></div>
+          <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-900/40 text-red-300 text-xs">🗑️</button>
         </div>`).join('')}</div>`;
     }
     function deleteHistoryPrompt(idx) {
       openConfirm('Eintrag wirklich löschen?', 'Möchtest du diesen Spieleabend wirklich aus dem Verlauf löschen?', 'Ja', () => {
-        state.history.splice(idx, 1); saveState(); render(); showToast('Eintrag gelöscht', 'bg-slate-700');
+        state.history.splice(idx, 1); saveState(); render(); showToast('Eintrag gelöscht', 'bg-stone-700');
       }, true, 'Nein');
     }
 
     function renderSettings() {
       return `
         <div class="space-y-4">
-          <div class="bg-card border border-slate-800 rounded-3xl p-5 space-y-3">
-            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Sound & Siegerehrung</h2>
+          <div class="glass-panel border border-stone-700/75 rounded-3xl p-5 space-y-3 shadow-lg">
+            <h2 class="text-sm font-bold text-stone-200 uppercase tracking-wider">Sound & Siegerehrung</h2>
             <div class="flex items-center justify-between gap-3">
-              <span class="text-sm text-slate-300">Fanfare bei Spielende</span>
-              <button onclick="toggleSoundEnabled()" class="touch-btn px-4 rounded-xl text-xs font-bold ${state.soundEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">
+              <span class="text-sm text-stone-300">Fanfare bei Spielende</span>
+              <button onclick="toggleSoundEnabled()" class="touch-btn px-4 rounded-xl text-xs font-bold ${state.soundEnabled ? 'bg-emerald-700 text-white' : 'bg-stone-800 text-stone-400'}">
                 ${state.soundEnabled ? '🔊 An' : '🔇 Aus'}
               </button>
             </div>
-            <button onclick="playVictoryFanfare(true)" class="w-full touch-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold text-sm">
+            <button onclick="playVictoryFanfare(true)" class="w-full touch-btn py-3 rounded-2xl bg-stone-800 hover:bg-stone-700 text-amber-300 font-bold text-sm">
               🎵 Fanfare testen
             </button>
           </div>
-          <div class="bg-card border border-slate-800 rounded-3xl p-5 space-y-2.5">
-            <button onclick="exportData()" class="w-full touch-btn py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">⬇️ Backup exportieren</button>
-            <button onclick="resetAllPrompt()" class="w-full touch-btn py-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold text-sm">Alle Daten zurücksetzen</button>
+          <div class="glass-panel border border-stone-700/75 rounded-3xl p-5 space-y-2.5 shadow-lg">
+            <button onclick="exportData()" class="w-full touch-btn py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-sm">⬇️ Backup exportieren</button>
+            <button onclick="resetAllPrompt()" class="w-full touch-btn py-3.5 rounded-2xl bg-red-900/40 border border-red-500/30 text-red-300 font-bold text-sm">Alle Daten zurücksetzen</button>
           </div>
         </div>`;
     }
@@ -1109,7 +1225,7 @@
     function resetAllPrompt() {
       openConfirm('Wirklich alles zurücksetzen?', 'Möchtest du wirklich alle Vorlagen, Spieler und den gesamten Verlauf zurücksetzen?', 'Ja', () => {
         state = getDefaultState(); selectedPlayerIdsForNewGame = []; newGameTemplateId = state.templates[0]?.id || null;
-        saveState(); render(); showToast('Zurückgesetzt', 'bg-slate-700');
+        saveState(); render(); showToast('Zurückgesetzt', 'bg-stone-700');
       }, true, 'Nein');
     }
 
