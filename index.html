@@ -172,6 +172,7 @@
       '#a16207', '#10b981', '#d97706', '#be185d', '#78716c',
       '#b91c1c', '#6d28d9', '#65a30d', '#c2410c', '#57534e'
     ];
+    const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
     const CHARACTER_AVATARS = [
       { id: 'reh', name: 'Reh', file: 'assets/avatars/ap_deer.jpg', gif: 'assets/avatars/anim/ap_deer.gif', emoji: '🦌', bg: '#f4c6ce' },
@@ -246,6 +247,14 @@
       return -Math.abs(b - t) * 10;
     }
 
+    function formatDateTime(iso) {
+      if (!iso) return 'Unbekanntes Datum';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Unbekanntes Datum';
+      return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+    }
+
     function getDefaultState() {
       return {
         templates: [
@@ -302,6 +311,14 @@
     let selectedRoundIdx = 0;
     let selectedPlayerIdsForNewGame = [];
     let newGameTemplateId = null;
+
+    // Verlauf & Bilanz UI-State
+    const nowInit = new Date();
+    let historySubTab = 'list'; // 'list' | 'stats'
+    let statsPeriod = 'month';  // 'month' | 'year' | 'all'
+    let statsMonth = nowInit.getMonth();
+    let statsYear = nowInit.getFullYear();
+    let statsGameFilter = 'all';
 
     function loadState() {
       try {
@@ -605,7 +622,7 @@
         actionsEl.innerHTML = `<button onclick="openPlayerEditor(null)" class="touch-btn px-3.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold">+ Spieler</button>`;
         main.innerHTML = renderPlayers();
       } else if (currentTab === 'history') {
-        titleEl.textContent = 'Spielverlauf';
+        titleEl.textContent = historySubTab === 'stats' ? 'Bilanz' : 'Spielverlauf';
         subEl.textContent = `${state.history.length} abgeschlossene Partien`;
         main.innerHTML = renderHistory();
       } else if (currentTab === 'settings') {
@@ -779,12 +796,30 @@
             ${!isWizard ? `<button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap glass-sub hover:bg-stone-800 border border-dashed border-stone-500 text-amber-300">+ Runde</button>` : ''}
           </div>` : '';
 
-        const wizardBanner = isWizard ? `
-          <div class="flex items-center justify-between glass-sub border border-amber-600/40 rounded-2xl px-4 py-2.5 mb-3 text-xs">
-            <span class="font-bold text-amber-300">Runde ${selectedRoundIdx + 1} / ${g.rounds.length} (${currentRound.cards || selectedRoundIdx + 1} ${(currentRound.cards || selectedRoundIdx + 1) === 1 ? 'Karte' : 'Karten'})</span>
-            <span class="text-stone-400">20 + 10/Stich · −10/Abw.</span>
-          </div>
-        ` : '';
+        let wizardBanner = '';
+        if (isWizard) {
+          const cardsInRound = currentRound.cards || (selectedRoundIdx + 1);
+          const sumBids = g.players.reduce((acc, p) => acc + Number(currentRound.scores[p.id]?.wiz_bid || 0), 0);
+          const sumTricks = g.players.reduce((acc, p) => acc + Number(currentRound.scores[p.id]?.wiz_tricks || 0), 0);
+          const bidDiff = sumBids - cardsInRound;
+          const tricksOk = sumTricks === cardsInRound;
+          const bidColor = bidDiff === 0 ? 'text-amber-300' : 'text-emerald-400';
+          const bidNote = bidDiff === 0 ? 'genau aufgegangen!' : (bidDiff > 0 ? `+${bidDiff} überboten` : `${bidDiff} unterboten`);
+          const tricksColor = tricksOk ? 'text-emerald-400' : 'text-stone-300';
+
+          wizardBanner = `
+            <div class="glass-sub border border-amber-600/40 rounded-2xl px-4 py-3 mb-3 text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-300">Runde ${selectedRoundIdx + 1} / ${g.rounds.length} (${cardsInRound} ${cardsInRound === 1 ? 'Karte' : 'Karten'})</span>
+                <span class="text-stone-400">20 + 10/Stich · −10/Abw.</span>
+              </div>
+              <div class="flex items-center justify-between pt-1.5 border-t border-stone-800/80 gap-2">
+                <span class="text-stone-300">Ansagen: <b class="${bidColor}">${sumBids} / ${cardsInRound}</b> <span class="text-stone-400">(${bidNote})</span></span>
+                <span class="shrink-0">Stiche: <b class="${tricksColor}">${sumTricks} / ${cardsInRound}</b>${tricksOk ? ' ✓' : ''}</span>
+              </div>
+            </div>
+          `;
+        }
 
         const playerCards = g.players.map(p => {
           const total = calcPlayerTotal(g, p.id); const pScores = currentRound.scores[p.id] || {};
@@ -1188,13 +1223,232 @@
       }, true, 'Nein');
     }
 
-    function renderHistory() {
-      return `<div class="space-y-3">${state.history.map((g, idx) => `
-        <div class="glass-panel border border-stone-700/75 rounded-2xl p-4 flex items-center justify-between shadow-lg">
-          <div><div class="font-bold text-stone-100">${escapeHtml(g.templateSnapshot.name)}</div><div class="text-xs text-stone-400">${g.rounds.length} Runden</div></div>
-          <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-900/40 text-red-300 text-xs">🗑️</button>
-        </div>`).join('')}</div>`;
+    // --- VERLAUF & MONATS-/JAHRESBILANZ ---
+    function setHistorySubTab(tab) {
+      historySubTab = tab;
+      render();
     }
+    function setStatsPeriod(period) {
+      statsPeriod = period;
+      render();
+    }
+    function setStatsMonth(month) {
+      statsMonth = Number(month);
+      render();
+    }
+    function setStatsYear(year) {
+      statsYear = Number(year);
+      render();
+    }
+    function setStatsGameFilter(gameName) {
+      statsGameFilter = gameName;
+      render();
+    }
+
+    function openHistoryDetailModal(idx) {
+      const g = state.history[idx];
+      if (!g) return;
+      const board = g.leaderboard || getLeaderboard(g);
+      const podiumHtml = board.map(p => `
+        <div class="flex items-center justify-between bg-stone-950/80 border ${p.rank === 1 ? 'border-amber-500/50' : 'border-stone-800'} rounded-2xl px-4 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-lg w-6 text-center shrink-0">${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : p.rank === 3 ? '🥉' : `${p.rank}.`}</span>
+            ${renderAvatar(p, 'w-10 h-10', 'text-xl', p.rank === 1 ? 'ring-2 ring-amber-400' : '')}
+            <span class="font-bold text-stone-100 truncate">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="text-lg font-extrabold ${p.rank === 1 ? 'text-amber-400' : 'text-emerald-400'}">${p.total} Pkt.</span>
+        </div>
+      `).join('');
+
+      openModal(`${g.templateSnapshot.icon} ${g.templateSnapshot.name}`, `
+        <div class="space-y-4">
+          <div class="text-xs text-stone-400 flex items-center justify-between">
+            <span>${formatDateTime(g.finishedAt || g.startedAt)}</span>
+            <span>${g.rounds.length} ${g.rounds.length === 1 ? 'Runde' : 'Runden'}</span>
+          </div>
+          <div class="space-y-2">${podiumHtml}</div>
+          <button onclick="closeModal()" class="w-full touch-btn py-3 rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-sm">Schließen</button>
+        </div>
+      `);
+    }
+
+    function renderHistory() {
+      const subNav = `
+        <div class="grid grid-cols-2 gap-1.5 glass-sub p-1.5 rounded-2xl border border-stone-700/80 mb-4">
+          <button onclick="setHistorySubTab('list')" class="touch-btn py-2 rounded-xl text-xs font-bold ${historySubTab === 'list' ? 'bg-amber-700 text-white shadow' : 'text-stone-400'}">📜 Partien (${state.history.length})</button>
+          <button onclick="setHistorySubTab('stats')" class="touch-btn py-2 rounded-xl text-xs font-bold ${historySubTab === 'stats' ? 'bg-amber-700 text-white shadow' : 'text-stone-400'}">📊 Bilanz</button>
+        </div>
+      `;
+
+      if (state.history.length === 0) {
+        return subNav + `
+          <div class="glass-panel border border-stone-700/75 rounded-3xl p-6 text-center space-y-2 shadow-lg">
+            <div class="text-4xl">🏆</div>
+            <div class="font-bold text-stone-100">Noch keine abgeschlossenen Partien</div>
+            <p class="text-xs text-stone-400">Sobald du ein Spiel beendest und speicherst, erscheint es hier – inklusive automatischer Monats- und Jahresbilanz.</p>
+          </div>
+        `;
+      }
+
+      if (historySubTab === 'list') {
+        const listHtml = state.history.map((g, idx) => {
+          const board = g.leaderboard || getLeaderboard(g);
+          const winners = board.filter(p => p.rank === 1);
+          const winnerNames = winners.map(w => escapeHtml(w.name)).join(' & ');
+          const firstWinner = winners[0];
+          const topScore = firstWinner ? firstWinner.total : 0;
+          return `
+            <div class="glass-panel border border-stone-700/75 rounded-2xl p-3.5 shadow-lg space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" onclick="openHistoryDetailModal(${idx})">
+                  <div class="w-11 h-11 rounded-xl bg-stone-950/80 flex items-center justify-center text-2xl shrink-0 border border-stone-700/60">${g.templateSnapshot.icon}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-stone-100 truncate">${escapeHtml(g.templateSnapshot.name)}</div>
+                    <div class="text-[11px] text-stone-400 truncate">${formatDateTime(g.finishedAt || g.startedAt)}</div>
+                  </div>
+                </div>
+                <button onclick="deleteHistoryPrompt(${idx})" class="touch-btn w-9 h-9 rounded-lg bg-red-900/40 text-red-300 text-xs shrink-0">🗑️</button>
+              </div>
+              <button onclick="openHistoryDetailModal(${idx})" class="w-full flex items-center justify-between gap-2 glass-sub border border-stone-800 rounded-xl px-3 py-2 text-left hover:border-amber-500/40 transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${firstWinner ? renderAvatar(firstWinner, 'w-7 h-7', 'text-sm', 'ring-1 ring-amber-400') : ''}
+                  <span class="text-xs font-bold text-amber-300 truncate">👑 ${winnerNames || '—'}</span>
+                </div>
+                <span class="text-xs font-semibold text-stone-300 shrink-0">${topScore} Pkt. · ${g.rounds.length} Rd.</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+        return subNav + `<div class="space-y-3">${listHtml}</div>`;
+      }
+
+      // BILANZ (Monat / Jahr / Gesamt)
+      const yearsSet = new Set([new Date().getFullYear()]);
+      const gamesSet = new Set();
+      state.history.forEach(g => {
+        const d = new Date(g.finishedAt || g.startedAt || 0);
+        if (!isNaN(d.getTime())) yearsSet.add(d.getFullYear());
+        if (g.templateSnapshot?.name) gamesSet.add(g.templateSnapshot.name);
+      });
+      const availableYears = Array.from(yearsSet).sort((a, b) => b - a);
+      const availableGames = Array.from(gamesSet).sort((a, b) => a.localeCompare(b, 'de'));
+
+      const filtered = state.history.filter(g => {
+        if (statsGameFilter !== 'all' && g.templateSnapshot?.name !== statsGameFilter) return false;
+        if (statsPeriod === 'all') return true;
+        const d = new Date(g.finishedAt || g.startedAt || 0);
+        if (isNaN(d.getTime())) return false;
+        if (statsPeriod === 'year') return d.getFullYear() === statsYear;
+        if (statsPeriod === 'month') return d.getFullYear() === statsYear && d.getMonth() === statsMonth;
+        return true;
+      });
+
+      const statsMap = {};
+      filtered.forEach(g => {
+        const board = g.leaderboard || getLeaderboard(g);
+        board.forEach(p => {
+          const key = p.id || p.name;
+          if (!statsMap[key]) {
+            const currentP = state.players.find(sp => sp.id === p.id) || p;
+            statsMap[key] = {
+              id: p.id,
+              name: currentP.name || p.name,
+              color: currentP.color || p.color,
+              avatarId: currentP.avatarId || p.avatarId || null,
+              games: 0,
+              wins: 0,
+              rankSum: 0
+            };
+          }
+          statsMap[key].games += 1;
+          if (p.rank === 1) statsMap[key].wins += 1;
+          statsMap[key].rankSum += (p.rank || board.length);
+        });
+      });
+
+      const ranking = Object.values(statsMap).map(s => ({
+        ...s,
+        winRate: s.games > 0 ? Math.round((s.wins / s.games) * 100) : 0,
+        avgRank: s.games > 0 ? (s.rankSum / s.games).toFixed(1).replace('.', ',') : '-'
+      })).sort((a, b) => {
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        if (b.winRate !== a.winRate) return b.winRate - a.winRate;
+        return a.name.localeCompare(b.name, 'de');
+      });
+
+      const periodControls = `
+        <div class="glass-panel border border-stone-700/75 rounded-2xl p-3.5 space-y-3 shadow-lg mb-4">
+          <div class="grid grid-cols-3 gap-1.5 glass-sub p-1 rounded-xl border border-stone-800">
+            <button onclick="setStatsPeriod('month')" class="py-2 rounded-lg text-xs font-bold ${statsPeriod === 'month' ? 'bg-emerald-700 text-white' : 'text-stone-400'}">Monat</button>
+            <button onclick="setStatsPeriod('year')" class="py-2 rounded-lg text-xs font-bold ${statsPeriod === 'year' ? 'bg-emerald-700 text-white' : 'text-stone-400'}">Jahr</button>
+            <button onclick="setStatsPeriod('all')" class="py-2 rounded-lg text-xs font-bold ${statsPeriod === 'all' ? 'bg-emerald-700 text-white' : 'text-stone-400'}">Gesamt</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            ${statsPeriod === 'month' ? `
+              <select onchange="setStatsMonth(this.value)" class="flex-1 h-10 px-3 rounded-xl bg-stone-950/90 border border-stone-700 text-white text-xs font-semibold">
+                ${MONTH_NAMES.map((m, i) => `<option value="${i}" ${i === statsMonth ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            ` : ''}
+            ${statsPeriod !== 'all' ? `
+              <select onchange="setStatsYear(this.value)" class="h-10 px-3 rounded-xl bg-stone-950/90 border border-stone-700 text-white text-xs font-semibold ${statsPeriod === 'year' ? 'flex-1' : 'w-24'}">
+                ${availableYears.map(y => `<option value="${y}" ${y === statsYear ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+            ` : ''}
+            <select onchange="setStatsGameFilter(this.value)" class="w-full h-10 px-3 rounded-xl bg-stone-950/90 border border-stone-700 text-white text-xs font-semibold">
+              <option value="all" ${statsGameFilter === 'all' ? 'selected' : ''}>Alle Spiele (${filtered.length} Partien)</option>
+              ${availableGames.map(gn => `<option value="${escapeHtml(gn)}" ${statsGameFilter === gn ? 'selected' : ''}>Nur ${escapeHtml(gn)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+
+      if (ranking.length === 0) {
+        return subNav + periodControls + `
+          <div class="glass-panel border border-stone-700/75 rounded-3xl p-6 text-center space-y-1 shadow-lg">
+            <div class="text-3xl">🗓️</div>
+            <div class="font-bold text-stone-200 text-sm">Keine Partien in diesem Zeitraum</div>
+            <div class="text-xs text-stone-400">Wähle einen anderen Monat, ein anderes Jahr oder „Gesamt“.</div>
+          </div>
+        `;
+      }
+
+      const champion = ranking[0];
+      const championCard = `
+        <div class="glass-panel border border-amber-500/60 rounded-3xl p-5 mb-4 text-center flex flex-col items-center shadow-xl">
+          <div class="relative inline-block mb-3">
+            ${renderAvatar(champion, 'w-24 h-24', 'text-5xl', 'winner-hero')}
+            <span class="absolute -bottom-1 -right-1 text-3xl drop-shadow-xl">👑</span>
+          </div>
+          <div class="text-[11px] uppercase tracking-wider font-bold text-amber-300">
+            ${statsPeriod === 'month' ? `${MONTH_NAMES[statsMonth]} ${statsYear}` : statsPeriod === 'year' ? `Jahr ${statsYear}` : 'Gesamt-Champion'}
+          </div>
+          <div class="text-xl font-extrabold text-stone-100 mt-0.5">${escapeHtml(champion.name)}</div>
+          <div class="text-xs text-stone-300 mt-1">
+            <b class="text-amber-400">${champion.wins} ${champion.wins === 1 ? 'Sieg' : 'Siege'}</b> aus ${champion.games} ${champion.games === 1 ? 'Partie' : 'Partien'} · <b>${champion.winRate}%</b> Siegquote
+          </div>
+        </div>
+      `;
+
+      const rankingRows = ranking.map((s, idx) => `
+        <div class="glass-panel border ${idx === 0 ? 'border-amber-500/50' : 'border-stone-700/75'} rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-base font-extrabold w-6 text-center shrink-0 ${idx === 0 ? 'text-amber-400' : 'text-stone-400'}">${idx + 1}.</span>
+            ${renderAvatar(s, 'w-11 h-11', 'text-2xl', idx === 0 ? 'ring-2 ring-amber-400' : '')}
+            <div class="min-w-0">
+              <div class="font-bold text-stone-100 truncate">${escapeHtml(s.name)}</div>
+              <div class="text-[11px] text-stone-400">${s.games} ${s.games === 1 ? 'Spiel' : 'Spiele'} · Ø Platz ${s.avgRank}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-base font-extrabold ${idx === 0 ? 'text-amber-400' : 'text-emerald-400'}">${s.wins} ${s.wins === 1 ? 'Sieg' : 'Siege'}</div>
+            <div class="text-[11px] font-semibold text-stone-400">${s.winRate}%</div>
+          </div>
+        </div>
+      `).join('');
+
+      return subNav + periodControls + championCard + `<div class="space-y-2.5">${rankingRows}</div>`;
+    }
+
     function deleteHistoryPrompt(idx) {
       openConfirm('Eintrag wirklich löschen?', 'Möchtest du diesen Spieleabend wirklich aus dem Verlauf löschen?', 'Ja', () => {
         state.history.splice(idx, 1); saveState(); render(); showToast('Eintrag gelöscht', 'bg-stone-700');
@@ -1237,6 +1491,13 @@
     }
 
     navigate('play');
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
