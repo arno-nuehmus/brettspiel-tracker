@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brettspiel-tracker-v1';
+const CACHE_NAME = 'brettspiel-tracker-v2';
 
 // Dateien, die sofort beim ersten Laden offline gespeichert werden
 const PRECACHE_ASSETS = [
