@@ -312,10 +312,9 @@
     let selectedPlayerIdsForNewGame = [];
     let newGameTemplateId = null;
 
-    // Verlauf & Bilanz UI-State
     const nowInit = new Date();
-    let historySubTab = 'list'; // 'list' | 'stats'
-    let statsPeriod = 'month';  // 'month' | 'year' | 'all'
+    let historySubTab = 'list';
+    let statsPeriod = 'month';
     let statsMonth = nowInit.getMonth();
     let statsYear = nowInit.getFullYear();
     let statsGameFilter = 'all';
@@ -792,8 +791,7 @@
         const currentRound = g.rounds[selectedRoundIdx];
         const roundSelector = tpl.mode !== 'final' ? `
           <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
-            ${g.rounds.map((r, idx) => `<button onclick="selectRound(${idx})" class="touch-btn px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border ${idx === selectedRoundIdx ? 'bg-emerald-700 border-emerald-500 text-white' : 'glass-panel border-stone-700/80 text-stone-300'}">${isWizard ? `R${idx + 1}` : escapeHtml(r.label)}</button>`).join('')}
-            ${!isWizard ? `<button onclick="addRound()" class="touch-btn px-4 rounded-xl text-xs font-bold whitespace-nowrap glass-sub hover:bg-stone-800 border border-dashed border-stone-500 text-amber-300">+ Runde</button>` : ''}
+            ${g.rounds.map((r, idx) => `<button onclick="selectRound(${idx})" class="touch-btn shrink-0 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border ${idx === selectedRoundIdx ? 'bg-emerald-700 border-emerald-500 text-white' : 'glass-panel border-stone-700/80 text-stone-300'}">${isWizard ? `R${idx + 1}` : escapeHtml(r.label)}</button>`).join('')}
           </div>` : '';
 
         let wizardBanner = '';
@@ -880,6 +878,12 @@
             </div>`;
         }).join('');
 
+        const roundAddBtn = (!isWizard && tpl.mode !== 'final') ? `
+          <button onclick="addRound()" class="w-full mt-4 touch-btn py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg active:scale-[0.99] transition-all">
+            + Neue Runde starten (Runde ${g.rounds.length + 1})
+          </button>
+        ` : '';
+
         const wizardNavBtns = isWizard ? `
           <div class="grid grid-cols-2 gap-2.5 mt-4">
             <button onclick="selectRound(${selectedRoundIdx - 1})" ${selectedRoundIdx === 0 ? 'disabled' : ''} class="touch-btn py-3.5 rounded-2xl bg-stone-800/90 text-stone-200 font-bold text-sm disabled:opacity-30">← Vorherige</button>
@@ -889,7 +893,7 @@
           </div>
         ` : '';
 
-        content = `${roundSelector}${wizardBanner}<div class="space-y-3.5">${playerCards}</div>${wizardNavBtns}<button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/85 hover:text-red-300 text-xs font-semibold">Laufendes Spiel abbrechen</button>`;
+        content = `${roundSelector}${wizardBanner}<div class="space-y-3.5">${playerCards}</div>${roundAddBtn}${wizardNavBtns}<button onclick="discardActiveGamePrompt()" class="w-full mt-3 touch-btn py-3 rounded-2xl text-red-400/85 hover:text-red-300 text-xs font-semibold">Laufendes Spiel abbrechen</button>`;
       } else if (activeGameSubTab === 'rounds') {
         content = `<div class="space-y-3">${g.rounds.map((r, rIdx) => `
           <div class="glass-panel border ${rIdx === selectedRoundIdx ? 'border-emerald-500/70' : 'border-stone-700/75'} rounded-2xl p-4">
@@ -929,7 +933,9 @@
       const nextNum = g.rounds.length + 1; const scores = {};
       g.players.forEach(p => { scores[p.id] = {}; g.templateSnapshot.categories.forEach(c => { scores[p.id][c.id] = 0; }); });
       g.rounds.push({ id: generateId('rnd'), label: `Runde ${nextNum}`, scores });
-      selectedRoundIdx = g.rounds.length - 1; activeGameSubTab = 'score'; saveState(); render(); showToast(`Runde ${nextNum} hinzugefügt`);
+      selectedRoundIdx = g.rounds.length - 1; activeGameSubTab = 'score'; saveState(); render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      showToast(`Runde ${nextNum} hinzugefügt`);
     }
     function deleteRoundPrompt(idx) {
       openConfirm('Runde wirklich löschen?', `Möchtest du die Runde "${escapeHtml(state.activeGame.rounds[idx].label)}" wirklich löschen?`, 'Ja', () => {
@@ -1223,7 +1229,6 @@
       }, true, 'Nein');
     }
 
-    // --- VERLAUF & MONATS-/JAHRESBILANZ ---
     function setHistorySubTab(tab) {
       historySubTab = tab;
       render();
@@ -1322,7 +1327,6 @@
         return subNav + `<div class="space-y-3">${listHtml}</div>`;
       }
 
-      // BILANZ (Monat / Jahr / Gesamt)
       const yearsSet = new Set([new Date().getFullYear()]);
       const gamesSet = new Set();
       state.history.forEach(g => {
